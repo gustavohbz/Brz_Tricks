@@ -24,7 +24,13 @@ import {
   type CloudPlan,
 } from "@/lib/account.functions";
 import { emptySetup, sanitizeSetup, sanitizeSetupValue, SETUP_KEY, type Setup } from "@/lib/setup";
-import { Cronograma, STORAGE_KEY, emptyPlan, type Plan } from "@/components/Cronograma";
+import { Cronograma, STORAGE_KEY } from "@/components/Cronograma";
+import {
+  emptyPlan,
+  hasPlanActivities,
+  normalizePlan,
+  type Plan,
+} from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/perfil")({
@@ -92,8 +98,8 @@ function fichaPreenchida(s: Setup) {
 }
 
 /* O cronograma tem alguma manobra marcada? */
-function cronogramaPreenchido(p: Record<string, string[]>) {
-  return Object.values(p).some((lista) => Array.isArray(lista) && lista.length > 0);
+function cronogramaPreenchido(p: unknown) {
+  return hasPlanActivities(p);
 }
 
 function PerfilPage() {
@@ -130,7 +136,7 @@ function PerfilPage() {
       const rawSetup = localStorage.getItem(SETUP_KEY);
       if (rawSetup) localSetup = sanitizeSetup(JSON.parse(rawSetup));
       const rawPlan = localStorage.getItem(STORAGE_KEY);
-      if (rawPlan) localPlan = { ...emptyPlan(), ...JSON.parse(rawPlan) };
+      if (rawPlan) localPlan = normalizePlan(JSON.parse(rawPlan));
     } catch {
       /* JSON corrompido: mantém os valores vazios */
     }
@@ -141,7 +147,7 @@ function PerfilPage() {
       setSetup(fichaPreenchida(conta.data.setup) ? conta.data.setup : localSetup);
       setPlan(
         cronogramaPreenchido(conta.data.planData)
-          ? { ...emptyPlan(), ...(conta.data.planData as Plan) }
+          ? normalizePlan(conta.data.planData)
           : localPlan,
       );
       preenchido.current = true;
