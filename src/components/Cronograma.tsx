@@ -100,7 +100,7 @@ function displayEntry(value: string) {
     const legacyContext = legacyStrength
       ? `Fortalecimento · ${legacyStrength.family}`
       : legacyPreparation
-        ? `Fortalecimento · ${legacyPreparation.family}`
+        ? "Fortalecimento · Alongamento"
         : "";
     return { name: value, context: legacyContext };
   }
