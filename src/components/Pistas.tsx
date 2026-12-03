@@ -55,6 +55,9 @@ type Comentario = {
   created_at: string;
 };
 
+/* Comentários ficam escondidos até a feature ser concluída. */
+const MOSTRAR_COMENTARIOS_DA_GALERA = false;
+
 /* Opções do filtro de nível ("todos" mostra tudo) */
 const NIVEIS: { value: Nivel | "todos"; label: string }[] = [
   { value: "todos", label: "Todas" },
