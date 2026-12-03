@@ -1,12 +1,9 @@
 /* =========================================================
     /perfil — página do usuário
     ---------------------------------------------------------
-    • Com conta (Google): setup e cronograma ficam na conta,
-      então abrem de qualquer aparelho. Nome e foto vêm do Google.
-    • Sem conta: tudo guardado apenas neste navegador
-      (identidade local + localStorage), do jeito de antes.
-    • Ao entrar com a conta, o que estava só neste navegador é
-      aproveitado se a ficha na nuvem ainda estiver vazia.
+    • Com conta (Google): setup fica na conta e abre de qualquer aparelho.
+      Nome e foto vêm do Google.
+    • Sem conta: identidade local e setup ficam neste navegador.
     ========================================================= */
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -17,20 +14,8 @@ import { ArrowLeft, Save } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
 import { useLocalUser } from "@/lib/local-user";
 import { normalizeProfileName, sanitizeProfileName } from "@/lib/profile-name";
-import {
-  getMyAccount,
-  saveMyPlan,
-  saveMySetup,
-  type CloudPlan,
-} from "@/lib/account.functions";
+import { getMyAccount, saveMySetup } from "@/lib/account.functions";
 import { emptySetup, sanitizeSetup, sanitizeSetupValue, SETUP_KEY, type Setup } from "@/lib/setup";
-import { Cronograma, STORAGE_KEY } from "@/components/Cronograma";
-import {
-  emptyPlan,
-  hasPlanActivities,
-  normalizePlan,
-  type Plan,
-} from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/perfil")({
@@ -41,12 +26,12 @@ export const Route = createFileRoute("/perfil")({
       {
         name: "description",
         content:
-          "Guarde seu setup de skate e monte o cronograma de treinos da semana — na sua conta, para abrir de qualquer aparelho.",
+          "Guarde as medidas do seu skate no perfil e consulte-as sempre que precisar.",
       },
       { property: "og:title", content: "Meu perfil — Brauza Skate Co." },
       {
         property: "og:description",
-        content: "Setup do skate e cronograma de treinos salvos na sua conta.",
+        content: "Guarde as medidas do seu skate no perfil.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -97,11 +82,6 @@ function fichaPreenchida(s: Setup) {
   return Object.values(s).some((v) => v.trim() !== "");
 }
 
-/* O cronograma tem alguma manobra marcada? */
-function cronogramaPreenchido(p: unknown) {
-  return hasPlanActivities(p);
-}
-
 function PerfilPage() {
   // Conta com Google (nome e foto) e identidade local (visitantes)
   const { user, loading, displayName, avatarUrl } = useAuth();
@@ -109,9 +89,8 @@ function PerfilPage() {
 
   const buscarConta = useServerFn(getMyAccount);
   const gravarSetup = useServerFn(saveMySetup);
-  const gravarPlano = useServerFn(saveMyPlan);
 
-  // Dados da conta: setup + cronograma salvos na nuvem
+  // Dados da conta: setup salvo na nuvem
   const conta = useQuery({
     queryKey: ["minha-conta", user?.id],
     queryFn: () => buscarConta(),
@@ -121,7 +100,6 @@ function PerfilPage() {
   // Estados do formulário — preenchidos uma única vez, depois
   // ficam livres para a pessoa editar sem serem sobrescritos.
   const [setup, setSetup] = useState<Setup>(emptySetup);
-  const [plan, setPlan] = useState<Plan>(emptyPlan());
   const [nome, setNome] = useState("");
   const preenchido = useRef(false);
 
@@ -131,12 +109,9 @@ function PerfilPage() {
     if (preenchido.current) return;
 
     let localSetup = emptySetup;
-    let localPlan = emptyPlan();
     try {
       const rawSetup = localStorage.getItem(SETUP_KEY);
       if (rawSetup) localSetup = sanitizeSetup(JSON.parse(rawSetup));
-      const rawPlan = localStorage.getItem(STORAGE_KEY);
-      if (rawPlan) localPlan = normalizePlan(JSON.parse(rawPlan));
     } catch {
       /* JSON corrompido: mantém os valores vazios */
     }
@@ -145,16 +120,10 @@ function PerfilPage() {
       // A conta manda; o que estava só neste navegador entra se a
       // ficha na nuvem ainda estiver vazia (nada se perde ao entrar).
       setSetup(fichaPreenchida(conta.data.setup) ? conta.data.setup : localSetup);
-      setPlan(
-        cronogramaPreenchido(conta.data.planData)
-          ? normalizePlan(conta.data.planData)
-          : localPlan,
-      );
       preenchido.current = true;
     } else if (!user && !loading) {
       // Visitante: trabalha em cima do que já está neste navegador.
       setSetup(localSetup);
-      setPlan(localPlan);
       setNome(sanitizeProfileName(localUser?.name ?? ""));
       preenchido.current = true;
     }
@@ -167,10 +136,8 @@ function PerfilPage() {
     if (user) {
       try {
         await gravarSetup({ data: { setup } });
-        await gravarPlano({ data: { plan: plan as CloudPlan } });
         try {
           localStorage.setItem(SETUP_KEY, JSON.stringify(setup));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
         } catch {
           /* cópia local é só segurança; a conta já guardou */
         }
@@ -183,7 +150,6 @@ function PerfilPage() {
 
     try {
       localStorage.setItem(SETUP_KEY, JSON.stringify(setup));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(plan));
     } catch {
       // localStorage cheio ou bloqueado (modo anônimo, por exemplo)
       toast.error("Não foi possível salvar neste navegador.");
@@ -300,23 +266,7 @@ function PerfilPage() {
         </div>
       </section>
 
-      {/* ---------- SEÇÃO: CRONOGRAMA ----------
-          Editável e salvo na nuvem (com conta) ou neste navegador. */}
-      <section className="mt-10">
-        <Cronograma
-          value={plan}
-          onChange={setPlan}
-          eyebrow="Seu treino"
-          title="Meu cronograma"
-          description={
-            user
-              ? "Monte sua semana e clique em Salvar perfil para guardar na sua conta."
-              : "Monte sua semana e clique em Salvar perfil para guardar neste navegador."
-          }
-        />
-      </section>
-
-      {/* Botão principal: salva identidade + setup + cronograma */}
+      {/* Salva os dados do perfil */}
       <Button className="mt-8 w-full sm:w-auto" onClick={salvar} disabled={!!user && conta.isLoading}>
         <Save className="mr-2 size-4" />
         Salvar perfil
