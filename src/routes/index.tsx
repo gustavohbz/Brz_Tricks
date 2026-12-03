@@ -566,32 +566,10 @@ function Index() {
           {trick && (
             <>
               <DialogHeader>
-                <span className="text-display text-xs text-primary">{trick.level}</span>
                 <DialogTitle className="text-display break-words pr-12 text-3xl">{trick.name}</DialogTitle>
-                <DialogDescription className="break-words text-muted-foreground">
-                  {trick.desc}
-                </DialogDescription>
               </DialogHeader>
 
-              {/* --- vídeo + campo para colar o link --- */}
-              <TrickVideoField
-                trick={trick}
-                videoUrl={videos[trick.name]}
-                onSave={(url) => setVideo(trick.name, url)}
-                onRemove={() => removeVideo(trick.name)}
-              />
-
-              {/* --- passos --- */}
-              <ol className="mt-2 space-y-2">
-                {trick.steps.map((step, i) => (
-                  <li key={step} className="flex min-w-0 gap-3 text-sm">
-                    <span className="text-display text-primary">{i + 1}</span>
-                    <span className="min-w-0 break-words">{step}</span>
-                  </li>
-                ))}
-              </ol>
-
-              {/* --- roadmap --- */}
+              {/* Exibe somente as manobras que vêm antes desta no roadmap. */}
               <TrickRoadmap name={trick.name} onSelect={setTrick} />
             </>
           )}

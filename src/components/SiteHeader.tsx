@@ -12,7 +12,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { CalendarDays, LogOut, User, Users } from "lucide-react";
+import { CalendarDays, LogOut, User } from "lucide-react";
 import { useLocalUser } from "@/lib/local-user";
 import { normalizeProfileName, sanitizeProfileName } from "@/lib/profile-name";
 import { useAuth } from "@/lib/use-auth";
@@ -112,7 +112,7 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-        <Button asChild variant="ghost" size="icon" aria-label="Skatistas" title="Skatistas"><Link to="/skatistas"><Users className="size-5" /></Link></Button>
+        {/* Seção de skatistas temporariamente oculta; reative aqui quando voltar a ser exibida. */}
         <ThemeToggle />
         <NotificationBell />
         {temNome ? (
@@ -151,13 +151,6 @@ export function SiteHeader() {
                 Editar nome
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              {/* Área de treinos na nuvem (precisa de conta) */}
-              <DropdownMenuItem asChild>
-                <Link to="/treinos">
-                  <CalendarDays className="mr-2 size-4" />
-                  Meus treinos
-                </Link>
-              </DropdownMenuItem>
               {/* Sair da conta Google */}
               {conta && (
                 <DropdownMenuItem
