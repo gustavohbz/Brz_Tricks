@@ -20,6 +20,7 @@ export type Database = {
           id: string
           message: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -43,6 +44,7 @@ export type Database = {
           texto: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           autor_avatar?: string | null
           autor_nome?: string | null
@@ -88,6 +90,7 @@ export type Database = {
           piso: string | null
           tamanho_m2: number | null
         }
+        ComputedFields: never
         Insert: {
           cidade: string
           created_at?: string
@@ -133,6 +136,7 @@ export type Database = {
           user_id: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           condition: string
           created_at?: string
@@ -171,13 +175,14 @@ export type Database = {
           display_name: string | null
           id: string
           is_public: boolean
-          plan: Json
+          plan: NonNullable<Json>
           shape: string | null
           share_slug: string
           truck: string | null
           updated_at: string
           wheel: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bearing?: string | null
@@ -185,7 +190,7 @@ export type Database = {
           display_name?: string | null
           id: string
           is_public?: boolean
-          plan?: Json
+          plan?: NonNullable<Json>
           shape?: string | null
           share_slug?: string
           truck?: string | null
@@ -199,7 +204,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           is_public?: boolean
-          plan?: Json
+          plan?: NonNullable<Json>
           shape?: string | null
           share_slug?: string
           truck?: string | null
@@ -219,6 +224,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string
           created_at?: string
@@ -254,6 +260,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_period_end?: string | null
@@ -286,6 +293,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
