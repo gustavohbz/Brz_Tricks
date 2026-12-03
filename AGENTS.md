@@ -11,8 +11,8 @@
 
 ## App rules
 - Theme switching uses root light/dark classes and browser-local persistence after hydration; keep the existing dark palette as the SSR default to avoid hydration mismatches.
-- Marketplace validation is shared with authenticated server functions and reinforced by database constraints/triggers; private photos are re-encoded as JPEG and signed only for readable listings, so removed items stay private.
-- Marketplace roles live in protected user_roles; ordinary writes use caller RLS, owners soft-delete only their own active items, and verified admins alone list removed items and hard-delete them.
+- Marketplace validation is shared with authenticated server functions and reinforced by database constraints/triggers; private photos are re-encoded as JPEG and served via live-checked endpoints with no-store caching (active listings through `/api/product-photo`, deleted listings through an admin-verified server function) rather than signed URLs, while `storage.objects` policies bind direct reads/uploads to the owner.
+- Marketplace roles live in protected user_roles with `has_role` bound to `auth.uid()`; ordinary writes use caller RLS, owners soft-delete only their own active items, and verified admins alone list removed items and hard-delete them.
 - Use the official npm registry for package installation so an unavailable package-cache mirror cannot prevent preview startup; retain the release-age guard.
 - Preserve existing browser-storage identifiers during branding changes so saved profiles, login history, setup and notification state remain available.
 - Advertising campaign content and notification announcements live in a shared browser-safe data module so destinations and messages have one source.

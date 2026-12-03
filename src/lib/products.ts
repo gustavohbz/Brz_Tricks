@@ -2,6 +2,16 @@ import { z } from "zod";
 
 export const CONDITIONS = { novo: "Novo", como_novo: "Como novo", bom: "Bom estado", usado: "Usado" } as const;
 export const MAX_PRODUCT_PHOTOS = 4;
+export const PRODUCT_PHOTO_FILE_RE = /^[0-9a-f-]{36}\.jpg$/;
+export function extractProductPhotoFile(path: string): string | null {
+  const file = path.split("/").pop() ?? "";
+  return PRODUCT_PHOTO_FILE_RE.test(file) ? file : null;
+}
+export function activeProductPhotoUrl(productId: string, path: string): string {
+  const file = extractProductPhotoFile(path);
+  if (!file) return "";
+  return `/api/product-photo?productId=${encodeURIComponent(productId)}&photo=${encodeURIComponent(file)}`;
+}
 export function sanitizeProductText(value: string, multiline = false) {
   const normalized = value.normalize("NFC").replace(/\r\n?/g, "\n");
   return normalized.replace(multiline ? /[^\p{L}\p{N} .(),/\-!?\n]/gu : /[^\p{L}\p{N} .(),/\-]/gu, "");

@@ -1,20 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database, Tables } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { productInputSchema } from "./products";
+import { activeProductPhotoUrl, PRODUCT_PHOTO_FILE_RE, productInputSchema } from "./products";
 
 export type Product = Tables<"products"> & { photoUrls: string[] };
-async function withPhotos(client: SupabaseClient<Database>, rows: Tables<"products">[]): Promise<Product[]> {
-  return Promise.all(rows.map(async row => {
-    const { data, error } = await client.storage.from("product-photos").createSignedUrls(row.photos, 3600);
-    if (error) throw new Error("Não foi possível carregar as fotos.");
-    const photoUrls = data.map(p => p.signedUrl);
-    if (photoUrls.some(url => !url)) throw new Error("Não foi possível carregar as fotos.");
-    return { ...row, photoUrls: photoUrls.filter((url): url is string => typeof url === "string") };
-  }));
-}
 export const listProducts = createServerFn({ method: "GET" }).handler(async () => {
   const url = process.env["SUPABASE_URL"]; const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("Marketplace indisponível.");
@@ -23,7 +14,7 @@ export const listProducts = createServerFn({ method: "GET" }).handler(async () =
   } } });
   const { data, error } = await client.from("products").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(200);
   if (error) throw new Error("Não foi possível carregar os anúncios.");
-  return withPhotos(client, data);
+  return data.map<Product>(row => ({ ...row, photoUrls: row.photos.map(path => activeProductPhotoUrl(row.id, path)) }));
 });
 export const marketplaceAccount = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
@@ -33,7 +24,20 @@ export const deletedProducts = createServerFn({ method: "GET" }).middleware([req
   const { data: admin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!admin) throw new Error("Acesso restrito ao administrador.");
   const { data, error } = await context.supabase.from("products").select("*").not("deleted_at", "is", null).order("deleted_at", { ascending: false }).limit(200);
-  if (error) throw new Error("Não foi possível carregar os excluídos."); return withPhotos(context.supabase, data);
+  if (error) throw new Error("Não foi possível carregar os excluídos.");
+  return data.map<Product>(row => ({ ...row, photoUrls: [] }));
+});
+export const getDeletedProductPhoto = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ productId: z.string().uuid(), photo: z.string().regex(PRODUCT_PHOTO_FILE_RE) }).strict().parse(v)).handler(async ({ data, context }) => {
+  const { data: admin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (!admin) throw new Error("Acesso restrito ao administrador.");
+  const { data: product, error } = await context.supabase.from("products").select("id, user_id, photos").eq("id", data.productId).not("deleted_at", "is", null).single();
+  if (error || !product) throw new Error("Foto não encontrada.");
+  const storagePath = `${product.user_id}/${product.id}/${data.photo}`;
+  if (!product.photos.includes(storagePath)) throw new Error("Foto não encontrada.");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: blob, error: downloadError } = await supabaseAdmin.storage.from("product-photos").download(storagePath);
+  if (downloadError || !blob) throw new Error("Não foi possível carregar a foto.");
+  return { dataUrl: `data:image/jpeg;base64,${Buffer.from(await blob.arrayBuffer()).toString("base64")}` };
 });
 export const saveProduct = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => z.object({ product: productInputSchema, editing: z.boolean() }).strict().parse(v)).handler(async ({ data, context }) => {
   const { id, price, ...fields } = data.product;

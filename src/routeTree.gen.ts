@@ -14,6 +14,7 @@ import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as TreinosRouteImport } from './routes/treinos'
+import { Route as ApiProductPhotoRouteImport } from './routes/api/product-photo'
 import { Route as SkatistasIndexRouteImport } from './routes/skatistas.index'
 import { Route as SkatistasIdRouteImport } from './routes/skatistas.$id'
 
@@ -42,6 +43,11 @@ const TreinosRoute = TreinosRouteImport.update({
   path: '/treinos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProductPhotoRoute = ApiProductPhotoRouteImport.update({
+  id: '/api/product-photo',
+  path: '/api/product-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SkatistasIndexRoute = SkatistasIndexRouteImport.update({
   id: '/skatistas/',
   path: '/skatistas/',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/marketplace': typeof MarketplaceRoute
   '/perfil': typeof PerfilRoute
   '/treinos': typeof TreinosRoute
+  '/api/product-photo': typeof ApiProductPhotoRoute
   '/skatistas/$id': typeof SkatistasIdRoute
   '/skatistas/': typeof SkatistasIndexRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/marketplace': typeof MarketplaceRoute
   '/perfil': typeof PerfilRoute
   '/treinos': typeof TreinosRoute
+  '/api/product-photo': typeof ApiProductPhotoRoute
   '/skatistas/$id': typeof SkatistasIdRoute
   '/skatistas': typeof SkatistasIndexRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/marketplace': typeof MarketplaceRoute
   '/perfil': typeof PerfilRoute
   '/treinos': typeof TreinosRoute
+  '/api/product-photo': typeof ApiProductPhotoRoute
   '/skatistas/$id': typeof SkatistasIdRoute
   '/skatistas/': typeof SkatistasIndexRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/perfil'
     | '/treinos'
+    | '/api/product-photo'
     | '/skatistas/$id'
     | '/skatistas/'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/perfil'
     | '/treinos'
+    | '/api/product-photo'
     | '/skatistas/$id'
     | '/skatistas'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/perfil'
     | '/treinos'
+    | '/api/product-photo'
     | '/skatistas/$id'
     | '/skatistas/'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   MarketplaceRoute: typeof MarketplaceRoute
   PerfilRoute: typeof PerfilRoute
   TreinosRoute: typeof TreinosRoute
+  ApiProductPhotoRoute: typeof ApiProductPhotoRoute
   SkatistasIdRoute: typeof SkatistasIdRoute
   SkatistasIndexRoute: typeof SkatistasIndexRoute
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TreinosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/product-photo': {
+      id: '/api/product-photo'
+      path: '/api/product-photo'
+      fullPath: '/api/product-photo'
+      preLoaderRoute: typeof ApiProductPhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/skatistas/': {
       id: '/skatistas/'
       path: '/skatistas'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketplaceRoute: MarketplaceRoute,
   PerfilRoute: PerfilRoute,
   TreinosRoute: TreinosRoute,
+  ApiProductPhotoRoute: ApiProductPhotoRoute,
   SkatistasIdRoute: SkatistasIdRoute,
   SkatistasIndexRoute: SkatistasIndexRoute,
 }
