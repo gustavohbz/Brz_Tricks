@@ -111,10 +111,20 @@ function displayEntry(value: string) {
   };
 }
 
-function cleanActivityName(value: string) {
-  return value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 60);
-}
+function cleanActivityName(value: string, trim = false) {
+  const normalized = value.normalize("NFKC").replace(/[^\p{L}\p{N} ]/gu, "");
+  let spaces = 0;
+  const sanitized = [...normalized]
+    .filter((character) => {
+      if (character !== " ") return true;
+      spaces += 1;
+      return spaces <= 2;
+    })
+    .slice(0, 60)
+    .join("");
 
+  return trim ? sanitized.trim() : sanitized;
+}
 export function Cronograma({
   value,
   onChange,
@@ -184,7 +194,7 @@ export function Cronograma({
   }, [query, trainingType, selectedCategory.id]);
 
   const add = (name: string) => {
-    const cleanName = cleanActivityName(name);
+    const cleanName = cleanActivityName(name, true);
     if (!cleanName) return;
     const entry = encodeEntry({
       type: trainingType,
@@ -209,7 +219,7 @@ export function Cronograma({
 
   return (
     <div className="mx-auto max-w-5xl px-2 sm:px-0">
-      <p className="text-display text-sm text-accent">{eyebrow}</p>
+      {eyebrow ? <p className="text-display text-sm text-accent">{eyebrow}</p> : null}
       <h2 className="text-display mt-2 text-4xl sm:text-5xl">{title}</h2>
       <p className="mt-3 max-w-xl text-sm text-muted-foreground">{description}</p>
 
