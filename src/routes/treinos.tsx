@@ -11,7 +11,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/use-auth";
 import { getMyAccount, saveMyPlan, type CloudPlan } from "@/lib/account.functions";
-import { Cronograma, emptyPlan, STORAGE_KEY, type Plan } from "@/components/Cronograma";
+import { Cronograma, STORAGE_KEY } from "@/components/Cronograma";
+import { emptyPlan, hasPlanActivities, normalizePlan, type Plan } from "@/lib/training-plan";
 import { FocoTreino } from "@/components/FocoTreino";
 import { VideosRecomendados } from "@/components/VideosRecomendados";
 import { Button } from "@/components/ui/button";
@@ -60,8 +61,8 @@ function TreinosPage() {
     } catch {
       cache = null;
     }
-    const temCache = cache && Object.values(cache).some((l) => l?.length);
-    setPlan({ ...emptyPlan(), ...((temCache ? cache : conta.data.planData) as Plan) });
+    const temCache = hasPlanActivities(cache);
+    setPlan(normalizePlan(temCache ? cache : conta.data.planData));
   }, [conta.data, plan]);
 
   const gravar = useMutation({
@@ -101,7 +102,7 @@ function TreinosPage() {
         <Cronograma
           title="Meus treinos"
           eyebrow="Neste aparelho"
-          description="Escolha um dia e adicione as manobras fica salvo neste navegador."
+          description="Escolha um dia e adicione manobras ou atividades. O alongamento começa na segunda-feira e pode ser removido."
         />
 
         {/* vídeos recomendados, no fim da página do cronograma */}
@@ -133,7 +134,7 @@ function TreinosPage() {
         onChange={alterar}
         title="Meus treinos"
         eyebrow="Sua conta"
-        description="Escolha um dia, adicione as manobras e o cronograma fica salvo na sua conta — dá para abrir de qualquer aparelho."
+        description="Escolha um dia e adicione manobras ou atividades. O alongamento começa na segunda-feira e pode ser removido. O cronograma fica salvo na sua conta."
       />
 
       {/* vídeos recomendados, no fim da página do cronograma */}
