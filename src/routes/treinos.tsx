@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/use-auth";
 import { getMyAccount, saveMyPlan, type CloudPlan } from "@/lib/account.functions";
 import { Cronograma, emptyPlan, STORAGE_KEY, type Plan } from "@/components/Cronograma";
+import { FocoTreino } from "@/components/FocoTreino";
 import { VideosRecomendados } from "@/components/VideosRecomendados";
 import { Button } from "@/components/ui/button";
 
@@ -94,6 +95,9 @@ function TreinosPage() {
   if (!user) {
     return (
       <main className="min-h-screen px-2 pt-20">
+        <div className="mb-12">
+          <FocoTreino />
+        </div>
         <Cronograma
           title="Meus treinos"
           eyebrow="Neste aparelho"
@@ -118,6 +122,10 @@ function TreinosPage() {
             {gravar.isPending ? "Salvando..." : "Tudo salvo"}
           </span>
         </div>
+      </div>
+
+      <div className="mb-12 mt-10">
+        <FocoTreino />
       </div>
 
       <Cronograma
