@@ -569,7 +569,15 @@ function Index() {
                 <DialogTitle className="text-display break-words pr-12 text-3xl">{trick.name}</DialogTitle>
               </DialogHeader>
 
-              {/* Exibe somente as manobras que vêm antes desta no roadmap. */}
+              {/* Vídeo da manobra permanece disponível; os passos de ensino foram removidos. */}
+              <TrickVideoField
+                trick={trick}
+                videoUrl={videos[trick.name]}
+                onSave={(url) => setVideo(trick.name, url)}
+                onRemove={() => removeVideo(trick.name)}
+              />
+
+              {/* Mostra as manobras que vêm antes desta no roadmap. */}
               <TrickRoadmap name={trick.name} onSelect={setTrick} />
             </>
           )}
