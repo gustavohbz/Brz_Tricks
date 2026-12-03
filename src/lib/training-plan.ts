@@ -46,12 +46,15 @@ export function normalizePlan(value: unknown): Plan {
       ? (value as Record<string, unknown>)
       : {};
   const plan = Object.fromEntries(
-    PLAN_DAY_IDS.map((day) => [
-      day,
-      Array.isArray(source[day])
-        ? source[day].filter((item): item is string => typeof item === "string")
-        : [],
-    ]),
+    PLAN_DAY_IDS.map((day) => {
+      const activities = source[day];
+      return [
+        day,
+        Array.isArray(activities)
+          ? activities.filter((item): item is string => typeof item === "string")
+          : [],
+      ];
+    }),
   ) as Record<PlanDay, string[]>;
 
   const alreadyHasStretching = PLAN_DAY_IDS.some((day) =>
