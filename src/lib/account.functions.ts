@@ -12,7 +12,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sanitizeSetup, type Setup } from "@/lib/setup";
 import { normalizePlan, PLAN_DAY_IDS, type Plan } from "@/lib/training-plan";
 
-/** Formato do cronograma: dia da semana → lista de manobras */
+/** Plano em JSON: listas por dia, mais metadado de inicialização do alongamento. */
 export type CloudPlan = Plan;
 
 /** Dados da conta como o site precisa ver */
