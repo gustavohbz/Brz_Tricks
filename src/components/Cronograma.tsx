@@ -11,6 +11,8 @@ import {
   emptyPlan,
   normalizePlan,
   PLAN_DAY_IDS,
+  PREPARATION_ACTIVITIES,
+  STRENGTHENING_ACTIVITIES,
   type Plan,
   type PlanDay,
 } from "@/lib/training-plan";
@@ -32,6 +34,7 @@ const TRAINING_TYPES = [
   { id: "SLIDES", label: "Slides" },
   { id: "GRINDS", label: "Grinds" },
   { id: "TRICKS", label: "Tricks" },
+  { id: "FORTALECIMENTO", label: "Fortalecimento" },
 ] as const;
 
 type TrainingType = (typeof TRAINING_TYPES)[number]["id"];
@@ -46,6 +49,10 @@ const CATEGORIES: Record<TrainingType, { id: string; label: string }[]> = {
     { id: "flat", label: "Flat" },
     { id: "subindo", label: "Subindo obstáculo" },
     { id: "descendo", label: "Descendo obstáculo" },
+  ],
+  FORTALECIMENTO: [
+    { id: "condicionamento", label: "Condicionamento" },
+    { id: "alongamento", label: "Alongamento" },
   ],
 };
 
@@ -87,7 +94,16 @@ function decodeEntry(value: string): ScheduledEntry | null {
 
 function displayEntry(value: string) {
   const entry = decodeEntry(value);
-  if (!entry) return { name: value, context: "" };
+  if (!entry) {
+    const legacyStrength = STRENGTHENING_ACTIVITIES.find((item) => item.name === value);
+    const legacyPreparation = PREPARATION_ACTIVITIES.find((item) => item.name === value);
+    const legacyContext = legacyStrength
+      ? `Fortalecimento · ${legacyStrength.family}`
+      : legacyPreparation
+        ? `Fortalecimento · ${legacyPreparation.family}`
+        : "";
+    return { name: value, context: legacyContext };
+  }
   const typeLabel = TRAINING_TYPES.find((type) => type.id === entry.type)?.label ?? entry.type;
   return {
     name: entry.name,
@@ -129,6 +145,7 @@ export function Cronograma({
   const categories = CATEGORIES[trainingType];
   const selectedCategory = categories.find((item) => item.id === category) ?? categories[0];
   const isFlatTricks = trainingType === "TRICKS" && selectedCategory.id === "flat";
+  const hasCatalog = isFlatTricks || trainingType === "FORTALECIMENTO";
 
   useEffect(() => {
     if (controlled) return;
@@ -150,13 +167,21 @@ export function Cronograma({
   }, [controlled, localPlan]);
 
   const tricks = useMemo(() => {
+    const available =
+      trainingType === "FORTALECIMENTO"
+        ? selectedCategory.id === "condicionamento"
+          ? STRENGTHENING_ACTIVITIES
+          : PREPARATION_ACTIVITIES
+        : sections.flatMap((section) =>
+            section.tricks.map((trick) => ({
+              name: trick.name,
+              level: trick.level,
+              family: section.title,
+            })),
+          );
     const q = query.trim().toLocaleLowerCase("pt-BR");
-    return sections.flatMap((section) =>
-      section.tricks
-        .filter((trick) => !q || trick.name.toLocaleLowerCase("pt-BR").includes(q))
-        .map((trick) => ({ name: trick.name, level: trick.level, family: section.title })),
-    );
-  }, [query]);
+    return available.filter((item) => !q || item.name.toLocaleLowerCase("pt-BR").includes(q));
+  }, [query, trainingType, selectedCategory.id]);
 
   const add = (name: string) => {
     const cleanName = cleanActivityName(name);
@@ -256,20 +281,20 @@ export function Cronograma({
             ))}
           </select>
 
-          {isFlatTricks ? (
+          {hasCatalog ? (
             <>
               <label htmlFor="busca-manobra" className="mt-5 block text-display text-xs text-primary">
-                3. Manobras de flat
+                3. {isFlatTricks ? "Manobras de flat" : selectedCategory.label}
               </label>
               <input
                 id="busca-manobra"
                 value={query}
                 onChange={(event) => setQuery(event.target.value.slice(0, 60))}
-                placeholder="Buscar manobra..."
+                placeholder={isFlatTricks ? "Buscar manobra..." : "Buscar exercício..."}
                 className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
               />
               <ul
-                aria-label="Manobras de flat disponíveis"
+                aria-label={isFlatTricks ? "Manobras de flat disponíveis" : "Exercícios de fortalecimento disponíveis"}
                 className="mt-3 max-h-[22rem] space-y-1 overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]"
               >
                 {tricks.map((trick) => {
@@ -341,10 +366,10 @@ export function Cronograma({
             </>
           )}
 
-          {isFlatTricks && (
+          {hasCatalog && (
             <div className="mt-4 border-t border-border pt-4">
               <label htmlFor="atividade-flat" className="text-display text-xs text-primary">
-                Adicionar outro item de flat
+                {isFlatTricks ? "Adicionar outra manobra de flat" : "Adicionar outro exercício"}
               </label>
               <div className="mt-2 flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
                 <input
