@@ -54,6 +54,9 @@ import {
    O nome do arquivo define a URL: index.tsx => "/".
    head() alimenta <title> e as metatags (Google + preview em redes).
    ========================================================= */
+/* Reativar após a revisão manual da seção de curiosidades e dicas. */
+const SHOW_DICAS_SECTION = false;
+
 export const Route = createFileRoute("/")({
 
   head: () => ({
@@ -367,7 +370,7 @@ function Index() {
         </h1>
         <p className="relative mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
           Aprenda skate no seu ritmo: explore fundamentos e manobras passo a passo,
-          organize seus treinos, encontre pistas no mapa e confira dicas e vídeos
+          organize seus treinos, encontre pistas e confira vídeos
           para evoluir com mais confiança.
         </p>
 
@@ -506,12 +509,12 @@ function Index() {
             <Pistas />
           </section>
 
-          {/* =================================================
-              SEÇÃO 7 — DICAS & CURIOSIDADES
-              ================================================= */}
-          <section id="dicas" className="border-t border-border px-4 py-16 sm:px-6 sm:py-24">
-            <Dicas />
-          </section>
+          {/* Seção temporariamente comentada para revisão manual do conteúdo. */}
+          {SHOW_DICAS_SECTION && (
+            <section id="dicas" className="border-t border-border px-4 py-16 sm:px-6 sm:py-24">
+              <Dicas />
+            </section>
+          )}
 
           {/* =================================================
               SEÇÃO 8 — VÍDEOS RECOMENDADOS (prévia + player)
@@ -579,7 +582,7 @@ function Index() {
                   <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#secao-fundamentos">Fundamentos e manobras</a></li>
                   <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#cronograma">Cronograma</a></li>
                   <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#pistas">Pistas</a></li>
-                  <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#dicas">Dicas</a></li>
+                  {SHOW_DICAS_SECTION && (<li><a className="text-muted-foreground transition-colors hover:text-primary" href="#dicas">Dicas</a></li>)}
                   <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#videos">Vídeos</a></li>
                   <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#feedback">Feedback</a></li>
                   <li><Link className="text-muted-foreground transition-colors hover:text-primary" to="/perfil">Perfil</Link></li>

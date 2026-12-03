@@ -15,6 +15,9 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 
+/* Reativar o atalho após a revisão manual da seção de curiosidades e dicas. */
+const SHOW_DICAS_NAVIGATION = false;
+
 export function TrickCategoryTabs({
   renderTrick,
   onNavigate,
@@ -62,12 +65,15 @@ export function TrickCategoryTabs({
             >
               Ou monte seu cronograma de treinos →
             </button>
-            <button
-              onClick={() => onNavigate("dicas")}
-              className="text-display text-sm text-accent hover:text-primary"
-            >
-              Curiosidades & dicas →
-            </button>
+            {/* Atalho oculto enquanto a seção passa por revisão manual. */}
+            {SHOW_DICAS_NAVIGATION && (
+              <button
+                onClick={() => onNavigate("dicas")}
+                className="text-display text-sm text-accent hover:text-primary"
+              >
+                Curiosidades & dicas →
+              </button>
+            )}
             <button
               onClick={() => onNavigate("pistas")}
               className="text-display text-sm text-accent hover:text-primary"
