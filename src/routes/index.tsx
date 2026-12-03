@@ -131,6 +131,9 @@ function TrickHoverPreview({ trick, videoUrl }: { trick: Trick; videoUrl?: strin
    Sem roadmap cadastrado => não renderiza nada (return null).
    O último ponto é destacado: é a manobra alvo.
    ========================================================= */
+/* Roadmap oculto temporariamente para revisão individual dos pré-requisitos. */
+const SHOW_TRICK_ROADMAP = false;
+
 function TrickRoadmap({
   name,
   onSelect,
@@ -610,8 +613,10 @@ function Index() {
                 onRemove={() => removeVideo(trick.name)}
               />
 
-              {/* Roadmap das manobras que vêm antes da selecionada. */}
-              <TrickRoadmap name={trick.name} onSelect={setTrick} />
+              {/* Roadmap oculto temporariamente para revisão; reativar após atualizar os dados. */}
+              {SHOW_TRICK_ROADMAP && (
+                <TrickRoadmap name={trick.name} onSelect={setTrick} />
+              )}
             </>
           )}
         </DialogContent>
