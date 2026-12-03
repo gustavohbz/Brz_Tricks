@@ -585,7 +585,7 @@ function Index() {
                   {SHOW_DICAS_SECTION && (<li><a className="text-muted-foreground transition-colors hover:text-primary" href="#dicas">Dicas</a></li>)}
                   <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#videos">Vídeos</a></li>
                   <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#feedback">Feedback</a></li>
-                  <li><Link className="text-muted-foreground transition-colors hover:text-primary" to="/perfil">Perfil</Link></li>
+                  {/* Acesso rápido a Perfil oculto enquanto a página estiver desativada. */}
                   <li><Link className="text-muted-foreground transition-colors hover:text-primary" to="/treinos">Meus treinos</Link></li>
                 </ul>
               </nav>
