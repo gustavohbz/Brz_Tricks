@@ -127,8 +127,11 @@ export function Cronograma({
       </div>
 
       <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[1fr_1.2fr]">
-        {/* --- coluna 1: catálogo de manobras --- */}
-        <div className="min-w-0 self-start rounded-lg border border-border bg-card p-5">
+        {/* --- coluna 1: catálogo de manobras ---
+            Em telas grandes a altura vem da coluna "Sua semana": height 0 +
+            min-height 100% faz o card ocupar a linha inteira sem esticar as
+            manobras; a lista (flex-1) preenche o espaço e rola internamente. */}
+        <div className="flex min-h-0 min-w-0 flex-col rounded-lg border border-border bg-card p-5 lg:h-0 lg:min-h-full lg:overflow-hidden">
           <label htmlFor="busca-manobra" className="text-display text-xs text-primary">
             Adicionar manobra
           </label>
@@ -142,7 +145,7 @@ export function Cronograma({
 
           <ul
             aria-label="Manobras disponíveis para adicionar"
-            className="mt-4 max-h-[22rem] space-y-1 overflow-y-auto overscroll-contain pr-2 [scrollbar-color:hsl(var(--primary))_transparent] [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]"
+            className="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-2 max-h-[22rem] lg:max-h-none [scrollbar-color:hsl(var(--primary))_transparent] [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]"
             tabIndex={0}
           >
             {results.map((t) => {
