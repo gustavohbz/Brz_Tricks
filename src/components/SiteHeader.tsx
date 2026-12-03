@@ -37,6 +37,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+/* Temporariamente oculto enquanto os fluxos de perfil e notificações passam por revisão. */
+const SHOW_PROFILE_CONTROLS = false;
+const SHOW_NOTIFICATION_BELL = false;
+
 export function SiteHeader() {
   // Identidade local reativa (id + nome + avatar)
   const { user, update, displayName } = useLocalUser();
@@ -114,8 +118,9 @@ export function SiteHeader() {
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
         {/* Seção de skatistas temporariamente oculta; reative aqui quando voltar a ser exibida. */}
         <ThemeToggle />
-        <NotificationBell />
-        {temNome ? (
+        {/* Reativar após revisar o conteúdo e o estado de leitura das notificações. */}
+        {SHOW_NOTIFICATION_BELL && <NotificationBell />}
+        {SHOW_PROFILE_CONTROLS && (temNome ? (
           /* -------- usuário COM nome: menu suspenso -------- */
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -189,11 +194,12 @@ export function SiteHeader() {
             )}
 
           </div>
-        )}
+        ))}
         </div>
       </div>
 
-      {/* ---------- popup de identidade (somente nome) ---------- */}
+      {/* Mantido no código, mas oculto junto aos controles de perfil até a revisão. */}
+      {SHOW_PROFILE_CONTROLS && (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="border-border bg-popover">
           <DialogHeader>
@@ -224,6 +230,7 @@ export function SiteHeader() {
           </div>
         </DialogContent>
       </Dialog>
+      )}
     </header>
   );
 }
