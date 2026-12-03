@@ -128,7 +128,7 @@ export function Cronograma({
 
       <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[1fr_1.2fr]">
         {/* --- coluna 1: catálogo de manobras --- */}
-        <div className="min-w-0 rounded-lg border border-border bg-card p-5">
+        <div className="min-w-0 self-start rounded-lg border border-border bg-card p-5">
           <label htmlFor="busca-manobra" className="text-display text-xs text-primary">
             Adicionar manobra
           </label>
