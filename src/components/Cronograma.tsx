@@ -1,19 +1,23 @@
 /* =========================================================
    CRONOGRAMA DE TREINOS
    ---------------------------------------------------------
-   O usuário monta uma semana de treino escolhendo manobras
-   que já existem em src/data/tricks.ts.
-   Estado:
-   • plan  → { "seg": ["Ollie", ...], ... } salvo em localStorage
-   • day   → dia selecionado para adicionar manobras
-   • query → filtro de busca da lista de manobras
+   O usuário organiza a semana por tipo de treino, categoria e atividade.
+   O formato salvo continua compatível com o plano local e na nuvem.
    ========================================================= */
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { sections } from "@/data/tricks";
+import {
+  emptyPlan,
+  normalizePlan,
+  PLAN_DAY_IDS,
+  PREPARATION_ACTIVITIES,
+  STRENGTHENING_ACTIVITIES,
+  type Plan,
+  type PlanDay,
+} from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
 
-/** Dias da semana usados como colunas do cronograma. */
 const DAYS = [
   { id: "seg", label: "Segunda" },
   { id: "ter", label: "Terça" },
@@ -24,22 +28,99 @@ const DAYS = [
   { id: "dom", label: "Domingo" },
 ] as const;
 
-export type Plan = Record<string, string[]>;
-
 export const STORAGE_KEY = "cronograma-treinos";
-export const emptyPlan = (): Plan => Object.fromEntries(DAYS.map((d) => [d.id, []]));
 
-/**
- * Props opcionais:
- * • value/onChange → modo controlado (plano vindo do banco, na página de perfil)
- * • sem props       → modo local, salvando no navegador (comportamento da home)
- */
+const TRAINING_TYPES = [
+  { id: "SLIDES", label: "Slides" },
+  { id: "GRINDS", label: "Grinds" },
+  { id: "TRICKS", label: "Tricks" },
+  { id: "FORTALECIMENTO", label: "Fortalecimento" },
+] as const;
+
+type TrainingType = (typeof TRAINING_TYPES)[number]["id"];
+
+const CATEGORIES: Record<TrainingType, { id: string; label: string }[]> = {
+  SLIDES: [
+    { id: "bordas", label: "Bordas" },
+    { id: "corrimaos", label: "Corrimãos" },
+  ],
+  GRINDS: [{ id: "manobras", label: "Manobras de grind" }],
+  TRICKS: [
+    { id: "flat", label: "Flat" },
+    { id: "subindo", label: "Subindo obstáculo" },
+    { id: "descendo", label: "Descendo obstáculo" },
+  ],
+  FORTALECIMENTO: [
+    { id: "condicionamento", label: "Condicionamento" },
+    { id: "alongamento", label: "Alongamento" },
+  ],
+};
+
+const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
+  Object.values(CATEGORIES)
+    .flat()
+    .map((category) => [category.id, category.label]),
+);
+
+const ENTRY_PREFIX = "brz-planner-v1:";
+
+type ScheduledEntry = {
+  type: TrainingType;
+  category: string;
+  name: string;
+};
+
+function encodeEntry(entry: ScheduledEntry) {
+  return ENTRY_PREFIX + JSON.stringify(entry);
+}
+
+/** Mantém a leitura de itens antigos que foram salvos somente como texto. */
+function decodeEntry(value: string): ScheduledEntry | null {
+  if (!value.startsWith(ENTRY_PREFIX)) return null;
+  try {
+    const entry = JSON.parse(value.slice(ENTRY_PREFIX.length)) as ScheduledEntry;
+    if (
+      !TRAINING_TYPES.some((type) => type.id === entry.type) ||
+      typeof entry.category !== "string" ||
+      typeof entry.name !== "string"
+    ) {
+      return null;
+    }
+    return entry;
+  } catch {
+    return null;
+  }
+}
+
+function displayEntry(value: string) {
+  const entry = decodeEntry(value);
+  if (!entry) {
+    const legacyStrength = STRENGTHENING_ACTIVITIES.find((item) => item.name === value);
+    const legacyPreparation = PREPARATION_ACTIVITIES.find((item) => item.name === value);
+    const legacyContext = legacyStrength
+      ? `Fortalecimento · ${legacyStrength.family}`
+      : legacyPreparation
+        ? "Fortalecimento · Alongamento"
+        : "";
+    return { name: value, context: legacyContext };
+  }
+  const typeLabel = TRAINING_TYPES.find((type) => type.id === entry.type)?.label ?? entry.type;
+  return {
+    name: entry.name,
+    context: `${typeLabel} · ${CATEGORY_LABELS[entry.category] ?? entry.category}`,
+  };
+}
+
+function cleanActivityName(value: string) {
+  return value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 60);
+}
+
 export function Cronograma({
   value,
   onChange,
   title = "Cronograma de treinos",
   eyebrow = "Seu treino",
-  description = "Escolha um dia, adicione as manobras que quer treinar e monte sua semana. Tudo fica salvo neste navegador.",
+  description = "Escolha o dia, o tipo de treino e a categoria para organizar sua semana. O cronograma fica salvo neste navegador.",
 }: {
   value?: Plan;
   onChange?: (plan: Plan) => void;
@@ -49,26 +130,33 @@ export function Cronograma({
 } = {}) {
   const controlled = value !== undefined;
   const [localPlan, setLocalPlan] = useState<Plan>(emptyPlan);
-  const plan = controlled ? { ...emptyPlan(), ...value } : localPlan;
+  const plan = controlled ? normalizePlan(value) : localPlan;
   const setPlan = (updater: (p: Plan) => Plan) => {
     if (controlled) onChange?.(updater(plan));
     else setLocalPlan(updater);
   };
-  const [day, setDay] = useState<string>(DAYS[0].id);
-  const [query, setQuery] = useState("");
 
-  /* --- carrega o que estiver salvo no navegador (só no modo local) --- */
+  const [day, setDay] = useState<PlanDay>(DAYS[0].id);
+  const [trainingType, setTrainingType] = useState<TrainingType>("TRICKS");
+  const [category, setCategory] = useState("flat");
+  const [query, setQuery] = useState("");
+  const [activityName, setActivityName] = useState("");
+
+  const categories = CATEGORIES[trainingType];
+  const selectedCategory = categories.find((item) => item.id === category) ?? categories[0];
+  const isFlatTricks = trainingType === "TRICKS" && selectedCategory.id === "flat";
+  const hasCatalog = isFlatTricks || trainingType === "FORTALECIMENTO";
+
   useEffect(() => {
     if (controlled) return;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setLocalPlan({ ...emptyPlan(), ...JSON.parse(raw) });
+      if (raw) setLocalPlan(normalizePlan(JSON.parse(raw)));
     } catch {
       /* ignora dados corrompidos */
     }
   }, [controlled]);
 
-  /* --- salva a cada alteração (só no modo local) --- */
   useEffect(() => {
     if (controlled) return;
     try {
@@ -78,25 +166,46 @@ export function Cronograma({
     }
   }, [controlled, localPlan]);
 
-  /* --- lista de manobras filtrada pela busca --- */
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return sections.flatMap((s) =>
-      s.tricks
-        .filter((t) => !q || t.name.toLowerCase().includes(q))
-        .map((t) => ({ name: t.name, level: t.level, family: s.title })),
+  const tricks = useMemo(() => {
+    const available =
+      trainingType === "FORTALECIMENTO"
+        ? selectedCategory.id === "condicionamento"
+          ? STRENGTHENING_ACTIVITIES
+          : PREPARATION_ACTIVITIES
+        : sections.flatMap((section) =>
+            section.tricks.map((trick) => ({
+              name: trick.name,
+              level: trick.level,
+              family: section.title,
+            })),
+          );
+    const q = query.trim().toLocaleLowerCase("pt-BR");
+    return available.filter((item) => !q || item.name.toLocaleLowerCase("pt-BR").includes(q));
+  }, [query, trainingType, selectedCategory.id]);
+
+  const add = (name: string) => {
+    const cleanName = cleanActivityName(name);
+    if (!cleanName) return;
+    const entry = encodeEntry({
+      type: trainingType,
+      category: selectedCategory.id,
+      name: cleanName,
+    });
+    setPlan((current) =>
+      current[day]?.includes(entry)
+        ? current
+        : { ...current, [day]: [...(current[day] ?? []), entry] },
     );
-  }, [query]);
+    setActivityName("");
+  };
 
-  const add = (name: string) =>
-    setPlan((p) =>
-      p[day]?.includes(name) ? p : { ...p, [day]: [...(p[day] ?? []), name] },
-    );
+  const remove = (targetDay: PlanDay, entry: string) =>
+    setPlan((current) => ({
+      ...current,
+      [targetDay]: (current[targetDay] ?? []).filter((item) => item !== entry),
+    }));
 
-  const remove = (d: string, name: string) =>
-    setPlan((p) => ({ ...p, [d]: (p[d] ?? []).filter((n) => n !== name) }));
-
-  const total = Object.values(plan).reduce((acc, list) => acc + list.length, 0);
+  const total = PLAN_DAY_IDS.reduce((count, currentDay) => count + plan[currentDay].length, 0);
 
   return (
     <div className="mx-auto max-w-5xl px-2 sm:px-0">
@@ -104,112 +213,238 @@ export function Cronograma({
       <h2 className="text-display mt-2 text-4xl sm:text-5xl">{title}</h2>
       <p className="mt-3 max-w-xl text-sm text-muted-foreground">{description}</p>
 
-      {/* --- seletor de dia --- */}
-      <div className="mt-8 flex flex-wrap gap-2">
-        {DAYS.map((d) => (
+      <div className="mt-8 flex flex-wrap gap-2" aria-label="Dia do treino">
+        {DAYS.map((currentDay) => (
           <button
-            key={d.id}
+            key={currentDay.id}
             type="button"
-            onClick={() => setDay(d.id)}
-            aria-pressed={day === d.id}
+            onClick={() => setDay(currentDay.id)}
+            aria-pressed={day === currentDay.id}
             className={`text-display min-h-11 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              day === d.id
+              day === currentDay.id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card text-muted-foreground hover:border-primary"
             }`}
           >
-            {d.label}
-            {(plan[d.id]?.length ?? 0) > 0 && (
-              <span className="ml-2 text-xs opacity-70">{plan[d.id]?.length}</span>
+            {currentDay.label}
+            {(plan[currentDay.id]?.length ?? 0) > 0 && (
+              <span className="ml-2 text-xs opacity-70">{plan[currentDay.id]?.length}</span>
             )}
           </button>
         ))}
       </div>
 
       <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[1fr_1.2fr]">
-        {/* --- coluna 1: catálogo de manobras ---
-            Em telas grandes a altura vem da coluna "Sua semana": height 0 +
-            min-height 100% faz o card ocupar a linha inteira sem esticar as
-            manobras; a lista (flex-1) preenche o espaço e rola internamente. */}
-        <div className="flex min-h-0 min-w-0 flex-col rounded-lg border border-border bg-card p-5 lg:h-0 lg:min-h-full lg:overflow-hidden">
-          <label htmlFor="busca-manobra" className="text-display text-xs text-primary">
-            Adicionar manobra
+        <section
+          aria-labelledby="training-builder-title"
+          className="min-w-0 rounded-lg border border-border bg-card p-5"
+        >
+          <h3 id="training-builder-title" className="text-display text-xl">
+            Monte o treino de {DAYS.find((item) => item.id === day)?.label}
+          </h3>
+
+          <label htmlFor="tipo-treino" className="mt-5 block text-display text-xs text-primary">
+            1. Tipo de treino
           </label>
-          <input
-            id="busca-manobra"
-            value={query}
-            onChange={(e) => setQuery(e.target.value.slice(0, 60))}
-            placeholder="Buscar manobra..."
-            className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
-          />
-
-          <ul
-            aria-label="Manobras disponíveis para adicionar"
-            className="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-2 max-h-[22rem] lg:max-h-none [scrollbar-color:hsl(var(--primary))_transparent] [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]"
-            tabIndex={0}
+          <select
+            id="tipo-treino"
+            value={trainingType}
+            onChange={(event) => {
+              const nextType = event.target.value as TrainingType;
+              setTrainingType(nextType);
+              setCategory(CATEGORIES[nextType][0].id);
+              setQuery("");
+              setActivityName("");
+            }}
+            className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
           >
-            {results.map((t) => {
-              const added = plan[day]?.includes(t.name);
-              return (
-                <li key={t.name}>
-                  <button
-                    type="button"
-                    onClick={() => add(t.name)}
-                    disabled={added}
-                    className="flex min-h-11 min-w-0 w-full items-center justify-between gap-3 rounded-md border border-transparent px-3 py-2 text-left transition-colors hover:border-border hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
-                  >
-                    <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 break-words">
-                      <span className="min-w-0 break-words text-sm">{t.name}</span>
-                      <span className="max-w-full whitespace-normal break-words text-[10px] uppercase tracking-widest text-muted-foreground">
-                        {t.family}
-                      </span>
-                    </span>
-                    <Plus className="size-4 shrink-0 text-primary" />
-                  </button>
-                </li>
-              );
-            })}
-            {results.length === 0 && (
-              <li className="px-3 py-6 text-center text-sm text-muted-foreground">
-                Nenhuma manobra encontrada.
-              </li>
-            )}
-          </ul>
-        </div>
+            {TRAINING_TYPES.map((type) => (
+              <option key={type.id} value={type.id}>{type.label}</option>
+            ))}
+          </select>
 
-        {/* --- coluna 2: a semana montada --- */}
-        <div className="rounded-lg border border-border bg-card p-5">
+          <label htmlFor="categoria-treino" className="mt-5 block text-display text-xs text-primary">
+            2. Categoria
+          </label>
+          <select
+            id="categoria-treino"
+            value={selectedCategory.id}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setQuery("");
+              setActivityName("");
+            }}
+            className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
+          >
+            {categories.map((item) => (
+              <option key={item.id} value={item.id}>{item.label}</option>
+            ))}
+          </select>
+
+          {hasCatalog ? (
+            <>
+              <label htmlFor="busca-manobra" className="mt-5 block text-display text-xs text-primary">
+                3. {isFlatTricks ? "Manobras de flat" : selectedCategory.label}
+              </label>
+              <input
+                id="busca-manobra"
+                value={query}
+                onChange={(event) => setQuery(event.target.value.slice(0, 60))}
+                placeholder={isFlatTricks ? "Buscar manobra..." : "Buscar exercício..."}
+                className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
+              />
+              <ul
+                aria-label={isFlatTricks ? "Manobras de flat disponíveis" : "Exercícios de fortalecimento disponíveis"}
+                className="mt-3 max-h-[22rem] space-y-1 overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]"
+              >
+                {tricks.map((trick) => {
+                  const entry = encodeEntry({
+                    type: trainingType,
+                    category: selectedCategory.id,
+                    name: trick.name,
+                  });
+                  const alreadyAdded = plan[day]?.includes(entry);
+                  return (
+                    <li key={trick.name}>
+                      <button
+                        type="button"
+                        onClick={() => add(trick.name)}
+                        disabled={alreadyAdded}
+                        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-md px-3 py-2 text-left hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+                      >
+                        <span className="min-w-0">
+                          <span className="block break-words text-sm">{trick.name}</span>
+                          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                            {trick.family} · {trick.level}
+                          </span>
+                        </span>
+                        <Plus className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+                {tricks.length === 0 && (
+                  <li className="px-3 py-6 text-center text-sm text-muted-foreground">
+                    Nenhuma manobra encontrada.
+                  </li>
+                )}
+              </ul>
+            </>
+          ) : (
+            <>
+              <label htmlFor="atividade-personalizada" className="mt-5 block text-display text-xs text-primary">
+                3. Manobra ou atividade
+              </label>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Adicione os itens desta categoria ao treino do dia.
+              </p>
+              <div className="mt-2 flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
+                <input
+                  id="atividade-personalizada"
+                  value={activityName}
+                  maxLength={60}
+                  onChange={(event) => setActivityName(cleanActivityName(event.target.value))}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      add(activityName);
+                    }
+                  }}
+                  placeholder="Ex.: 50-50, 5-0..."
+                  className="min-h-11 min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
+                />
+                <Button
+                  type="button"
+                  onClick={() => add(activityName)}
+                  disabled={!activityName.trim()}
+                  className="min-h-11 w-full shrink-0 sm:w-auto"
+                >
+                  <Plus className="mr-2 size-4" />
+                  Adicionar
+                </Button>
+              </div>
+            </>
+          )}
+
+          {hasCatalog && (
+            <div className="mt-4 border-t border-border pt-4">
+              <label htmlFor="atividade-flat" className="text-display text-xs text-primary">
+                {isFlatTricks ? "Adicionar outra manobra de flat" : "Adicionar outro exercício"}
+              </label>
+              <div className="mt-2 flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
+                <input
+                  id="atividade-flat"
+                  value={activityName}
+                  maxLength={60}
+                  onChange={(event) => setActivityName(cleanActivityName(event.target.value))}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      add(activityName);
+                    }
+                  }}
+                  placeholder="Nome da manobra"
+                  className="min-h-11 min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
+                />
+                <Button
+                  type="button"
+                  onClick={() => add(activityName)}
+                  disabled={!activityName.trim()}
+                  className="min-h-11 w-full shrink-0 sm:w-auto"
+                >
+                  <Plus className="mr-2 size-4" />
+                  Adicionar
+                </Button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section
+          aria-labelledby="weekly-plan-title"
+          className="min-w-0 rounded-lg border border-border bg-card p-5"
+        >
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <span className="text-display text-xs text-primary">Sua semana</span>
+            <h3 id="weekly-plan-title" className="text-display text-xs text-primary">Sua semana</h3>
             <span aria-live="polite" aria-atomic="true" className="text-xs text-muted-foreground">
-              {total} {total === 1 ? "manobra" : "manobras"}
+              {total} {total === 1 ? "item" : "itens"}
             </span>
           </div>
 
           <div className="mt-4 space-y-4">
-            {DAYS.map((d) => (
-              <div key={d.id} className="border-b border-border pb-3 last:border-0">
-                <p className="text-display text-lg">{d.label}</p>
-                {(plan[d.id]?.length ?? 0) === 0 ? (
+            {DAYS.map((currentDay) => (
+              <div key={currentDay.id} className="border-b border-border pb-3 last:border-0">
+                <p className="text-display text-lg">{currentDay.label}</p>
+                {(plan[currentDay.id]?.length ?? 0) === 0 ? (
                   <p className="mt-1 text-xs text-muted-foreground">Descanso</p>
                 ) : (
                   <ul className="mt-2 flex flex-wrap gap-2">
-                    {(plan[d.id] ?? []).map((name) => (
-                      <li
-                        key={name}
-                        className="flex max-w-full min-w-0 flex-wrap items-center gap-2 break-words rounded-full border border-border bg-secondary px-3 py-1 text-xs"
-                      >
-                        {name}
-                        <button
-                          type="button"
-                          onClick={() => remove(d.id, name)}
-                          aria-label={`Remover ${name} de ${d.label}`}
-                          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    {(plan[currentDay.id] ?? []).map((value, index) => {
+                      const entry = displayEntry(value);
+                      return (
+                        <li
+                          key={`${currentDay.id}-${index}-${value}`}
+                          className="flex max-w-full min-w-0 flex-wrap items-center gap-2 break-words rounded-full border border-border bg-secondary px-3 py-1 text-xs"
                         >
-                          <X className="size-3" />
-                        </button>
-                      </li>
-                    ))}
+                          <span className="min-w-0">
+                            <span className="block break-words">{entry.name}</span>
+                            {entry.context && (
+                              <span className="block text-[9px] uppercase tracking-wider text-muted-foreground">
+                                {entry.context}
+                              </span>
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => remove(currentDay.id, value)}
+                            aria-label={`Remover ${entry.name} de ${currentDay.label}`}
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          >
+                            <X className="size-3" />
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
@@ -226,7 +461,7 @@ export function Cronograma({
             <Trash2 className="mr-2 size-4" />
             Limpar cronograma
           </Button>
-        </div>
+        </section>
       </div>
     </div>
   );
