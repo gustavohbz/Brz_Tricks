@@ -6,7 +6,7 @@
     • Sem conta: identidade local e setup ficam neste navegador.
     ========================================================= */
 import { useEffect, useRef, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -17,6 +17,9 @@ import { normalizeProfileName, sanitizeProfileName } from "@/lib/profile-name";
 import { getMyAccount, saveMySetup } from "@/lib/account.functions";
 import { emptySetup, sanitizeSetup, sanitizeSetupValue, SETUP_KEY, type Setup } from "@/lib/setup";
 import { Button } from "@/components/ui/button";
+
+/* Reativar após a revisão da área de Perfil. */
+const PROFILE_PAGE_ENABLED = false;
 
 export const Route = createFileRoute("/perfil")({
   // Metadados da aba do navegador e de compartilhamento (SEO/social)
@@ -37,6 +40,11 @@ export const Route = createFileRoute("/perfil")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  beforeLoad: () => {
+    if (!PROFILE_PAGE_ENABLED) {
+      throw redirect({ to: "/" });
+    }
+  },
   component: PerfilPage,
 });
 
