@@ -97,7 +97,7 @@ function TreinosPage() {
         <Cronograma
           title="Meus treinos"
           eyebrow="Neste aparelho"
-          description="Escolha um dia e adicione as manobras — fica salvo neste navegador."
+          description="Escolha um dia e adicione as manobras fica salvo neste navegador."
         />
 
         {/* vídeos recomendados, no fim da página do cronograma */}
