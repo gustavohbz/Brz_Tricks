@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Instagram, MapPin, Users } from "lucide-react";
@@ -9,8 +9,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/lib/use-auth";
 import { cleanInstagram, cleanText, listSkaters, saveSkater } from "@/lib/skaters";
 
+/* Reativar após a revisão manual da seção de skatistas. */
+const SKATERS_SECTION_ENABLED = false;
+
 export const Route = createFileRoute("/skatistas/")({
   head: () => ({ meta: [{ title: "Skatistas — Brauza Skate Co." }, { name: "description", content: "Conheça skatistas, a pista que frequentam e o Instagram de cada um." }, { property: "og:title", content: "Skatistas — Brauza Skate Co." }, { property: "og:description", content: "Perfis de skatistas com pista e Instagram." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  beforeLoad: () => {
+    if (!SKATERS_SECTION_ENABLED) {
+      throw redirect({ to: "/" });
+    }
+  },
   component: Skatistas,
 });
 
