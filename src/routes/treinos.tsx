@@ -17,6 +17,9 @@ import { FocoTreino } from "@/components/FocoTreino";
 import { VideosRecomendados } from "@/components/VideosRecomendados";
 import { Button } from "@/components/ui/button";
 
+/* Ocultação temporária dos cartões Borda, Tricks solo e Alongamento. */
+const SHOW_TRAINING_FOCUS = false;
+
 export const Route = createFileRoute("/treinos")({
   head: () => ({
     meta: [
@@ -96,12 +99,15 @@ function TreinosPage() {
   if (!user) {
     return (
       <main className="min-h-screen px-2 pt-20">
-        <div className="mb-12">
-          <FocoTreino />
-        </div>
+        {/* Reativar após revisar os cartões de foco (Borda, Tricks solo e Alongamento). */}
+        {SHOW_TRAINING_FOCUS && (
+          <div className="mb-12">
+            <FocoTreino />
+          </div>
+        )}
         <Cronograma
           title="Meus treinos"
-          eyebrow="Neste aparelho"
+          eyebrow=""
           description="Escolha um dia e adicione manobras ou atividades. O alongamento começa na segunda-feira e pode ser removido."
         />
 
@@ -125,9 +131,12 @@ function TreinosPage() {
         </div>
       </div>
 
-      <div className="mb-12 mt-10">
-        <FocoTreino />
-      </div>
+      {/* Reativar após revisar os cartões de foco (Borda, Tricks solo e Alongamento). */}
+      {SHOW_TRAINING_FOCUS && (
+        <div className="mb-12 mt-10">
+          <FocoTreino />
+        </div>
+      )}
 
       <Cronograma
         value={plan ?? emptyPlan()}
