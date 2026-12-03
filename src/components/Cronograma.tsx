@@ -11,6 +11,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { sections } from "@/data/tricks";
+import {
+  emptyPlan,
+  normalizePlan,
+  PREPARATION_ACTIVITIES,
+  STRENGTHENING_ACTIVITIES,
+  WEEKLY_STRETCHING,
+  type Plan,
+} from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
 
 /** Dias da semana usados como colunas do cronograma. */
@@ -24,10 +32,7 @@ const DAYS = [
   { id: "dom", label: "Domingo" },
 ] as const;
 
-export type Plan = Record<string, string[]>;
-
 export const STORAGE_KEY = "cronograma-treinos";
-export const emptyPlan = (): Plan => Object.fromEntries(DAYS.map((d) => [d.id, []]));
 
 /**
  * Props opcionais:
@@ -39,7 +44,7 @@ export function Cronograma({
   onChange,
   title = "Cronograma de treinos",
   eyebrow = "Seu treino",
-  description = "Escolha um dia, adicione as manobras que quer treinar e monte sua semana. Tudo fica salvo neste navegador.",
+  description = "Escolha um dia, adicione manobras ou atividades e monte sua semana. O alongamento começa na segunda-feira e pode ser removido.",
 }: {
   value?: Plan;
   onChange?: (plan: Plan) => void;
@@ -49,7 +54,7 @@ export function Cronograma({
 } = {}) {
   const controlled = value !== undefined;
   const [localPlan, setLocalPlan] = useState<Plan>(emptyPlan);
-  const plan = controlled ? { ...emptyPlan(), ...value } : localPlan;
+  const plan = controlled ? normalizePlan(value) : localPlan;
   const setPlan = (updater: (p: Plan) => Plan) => {
     if (controlled) onChange?.(updater(plan));
     else setLocalPlan(updater);
@@ -62,7 +67,7 @@ export function Cronograma({
     if (controlled) return;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setLocalPlan({ ...emptyPlan(), ...JSON.parse(raw) });
+      if (raw) setLocalPlan(normalizePlan(JSON.parse(raw)));
     } catch {
       /* ignora dados corrompidos */
     }
@@ -81,11 +86,14 @@ export function Cronograma({
   /* --- lista de manobras filtrada pela busca --- */
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return sections.flatMap((s) =>
-      s.tricks
-        .filter((t) => !q || t.name.toLowerCase().includes(q))
-        .map((t) => ({ name: t.name, level: t.level, family: s.title })),
-    );
+    const activities = [
+      ...STRENGTHENING_ACTIVITIES,
+      ...PREPARATION_ACTIVITIES,
+      ...sections.flatMap((s) =>
+        s.tricks.map((t) => ({ name: t.name, level: t.level, family: s.title })),
+      ),
+    ];
+    return activities.filter((item) => !q || item.name.toLowerCase().includes(q));
   }, [query]);
 
   const add = (name: string) =>
@@ -96,13 +104,16 @@ export function Cronograma({
   const remove = (d: string, name: string) =>
     setPlan((p) => ({ ...p, [d]: (p[d] ?? []).filter((n) => n !== name) }));
 
-  const total = Object.values(plan).reduce((acc, list) => acc + list.length, 0);
+  const total = DAYS.reduce((acc, d) => acc + plan[d.id].length, 0);
 
   return (
     <div className="mx-auto max-w-5xl px-2 sm:px-0">
       <p className="text-display text-sm text-accent">{eyebrow}</p>
       <h2 className="text-display mt-2 text-4xl sm:text-5xl">{title}</h2>
       <p className="mt-3 max-w-xl text-sm text-muted-foreground">{description}</p>
+      <p className="mt-2 max-w-xl text-xs text-muted-foreground">
+        Alongamento é incluído no início da semana e pode ser removido quando quiser.
+      </p>
 
       {/* --- seletor de dia --- */}
       <div className="mt-8 flex flex-wrap gap-2">
@@ -133,18 +144,18 @@ export function Cronograma({
             manobras; a lista (flex-1) preenche o espaço e rola internamente. */}
         <div className="flex min-h-0 min-w-0 flex-col rounded-lg border border-border bg-card p-5 lg:h-0 lg:min-h-full lg:overflow-hidden">
           <label htmlFor="busca-manobra" className="text-display text-xs text-primary">
-            Adicionar manobra
+            Adicionar manobra ou atividade
           </label>
           <input
             id="busca-manobra"
             value={query}
             onChange={(e) => setQuery(e.target.value.slice(0, 60))}
-            placeholder="Buscar manobra..."
+            placeholder="Buscar manobra ou atividade..."
             className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
           />
 
           <ul
-            aria-label="Manobras disponíveis para adicionar"
+            aria-label="Manobras e atividades disponíveis para adicionar"
             className="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-2 max-h-[22rem] lg:max-h-none [scrollbar-color:hsl(var(--primary))_transparent] [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]"
             tabIndex={0}
           >
@@ -171,7 +182,7 @@ export function Cronograma({
             })}
             {results.length === 0 && (
               <li className="px-3 py-6 text-center text-sm text-muted-foreground">
-                Nenhuma manobra encontrada.
+                Nenhuma manobra ou atividade encontrada.
               </li>
             )}
           </ul>
@@ -182,7 +193,7 @@ export function Cronograma({
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <span className="text-display text-xs text-primary">Sua semana</span>
             <span aria-live="polite" aria-atomic="true" className="text-xs text-muted-foreground">
-              {total} {total === 1 ? "manobra" : "manobras"}
+              {total} {total === 1 ? "item" : "itens"}
             </span>
           </div>
 
