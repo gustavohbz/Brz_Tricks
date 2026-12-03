@@ -551,6 +551,7 @@ function Index() {
             <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2">
               <address className="not-italic md:text-right">
                 <h2 className="text-display text-xl text-primary">Gustavo Brauza</h2>
+                <p className="mt-2 text-sm text-muted-foreground">Idealizador da BRZ, skatista, desenvolvedor e amante do skate</p>
                 <div className="mt-4 flex flex-col gap-3 text-sm md:items-end">
                   <a
                     href="https://www.instagram.com/gustavohsbb/"
@@ -569,7 +570,7 @@ function Index() {
                 </div>
               </address>
 
-              <nav aria-label="Acesso rápido">
+              <nav aria-label="Acesso rápido" className="md:w-fit md:justify-self-end">
                 <h2 className="text-display text-xl text-primary">Acesso rápido</h2>
                 <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
                   <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#secao-fundamentos">Fundamentos e manobras</a></li>
