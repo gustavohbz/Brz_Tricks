@@ -39,20 +39,14 @@ export function TrickCategoryTabs({
             aria-label="Categorias de manobras"
             className="mt-8 grid h-auto w-full grid-cols-3 gap-2 overflow-visible bg-transparent p-0 sm:gap-4"
           >
-            {sections.map((section, index) => (
+            {sections.map((section) => (
               <TabsTrigger
                 key={section.id}
                 value={section.id}
-                className="shadow-street group min-h-24 min-w-0 flex-col items-start justify-start whitespace-normal break-words rounded-lg border border-border bg-card p-3 text-left transition-all hover:-translate-y-1 hover:border-primary data-[state=active]:border-primary data-[state=active]:bg-secondary data-[state=active]:text-foreground sm:min-h-40 sm:p-6"
+                className="shadow-street group min-h-24 min-w-0 flex-col items-center justify-center whitespace-normal break-words rounded-lg border border-border bg-card p-3 text-center transition-all hover:-translate-y-1 hover:border-primary data-[state=active]:border-primary data-[state=active]:bg-secondary data-[state=active]:text-foreground sm:min-h-40 sm:p-6"
               >
-                <span className="text-display text-2xl text-muted-foreground transition-colors group-data-[state=active]:text-primary sm:text-5xl">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <span className="text-display mt-1 text-sm leading-tight sm:mt-3 sm:text-2xl">
                   {section.title}
-                </span>
-                <span className="mt-2 hidden text-sm text-muted-foreground sm:block">
-                  {section.tagline}
                 </span>
                 <span className="text-display mt-auto block w-full whitespace-normal break-words pt-2 text-[10px] leading-tight text-primary sm:pt-4 sm:text-xs">
                   Ver {section.tricks.length} manobras →
@@ -99,15 +93,10 @@ export function TrickCategoryTabs({
         return (
           <TabsContent key={section.id} value={section.id} className="mt-0">
             <div id={section.id} className="mt-8 border-t border-border pt-8">
-                <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
-                  <div className="min-w-0">
-                    <h4 className="text-display break-words text-3xl sm:text-5xl">
-                      {section.title}
-                    </h4>
-                    <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-                      {section.tagline}
-                    </p>
-                  </div>
+                <div className="flex min-w-0 flex-col items-center gap-4 text-center">
+                  <h4 className="text-display break-words text-3xl sm:text-5xl">
+                    {section.title}
+                  </h4>
                   <span className="text-display max-w-full whitespace-normal break-words rounded-full border border-border px-4 py-1 text-center text-xs text-primary">
                     {visibleTricks.length} manobras
                   </span>
