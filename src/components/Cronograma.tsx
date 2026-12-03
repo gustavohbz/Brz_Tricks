@@ -16,8 +16,8 @@ import {
   normalizePlan,
   PREPARATION_ACTIVITIES,
   STRENGTHENING_ACTIVITIES,
-  WEEKLY_STRETCHING,
   type Plan,
+  type PlanDay,
 } from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
 
@@ -59,7 +59,7 @@ export function Cronograma({
     if (controlled) onChange?.(updater(plan));
     else setLocalPlan(updater);
   };
-  const [day, setDay] = useState<string>(DAYS[0].id);
+  const [day, setDay] = useState<PlanDay>(DAYS[0].id);
   const [query, setQuery] = useState("");
 
   /* --- carrega o que estiver salvo no navegador (só no modo local) --- */
@@ -101,7 +101,7 @@ export function Cronograma({
       p[day]?.includes(name) ? p : { ...p, [day]: [...(p[day] ?? []), name] },
     );
 
-  const remove = (d: string, name: string) =>
+  const remove = (d: PlanDay, name: string) =>
     setPlan((p) => ({ ...p, [d]: (p[d] ?? []).filter((n) => n !== name) }));
 
   const total = DAYS.reduce((acc, d) => acc + plan[d.id].length, 0);
