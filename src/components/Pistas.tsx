@@ -1,5 +1,5 @@
 /* =========================================================
-    Pistas — lista de pistas de skate com mapa e comentários
+    Pistas — cartões, detalhes e filtros das pistas
     ---------------------------------------------------------
     • Dados vêm da tabela `pistas` (leitura pública).
     • Filtros por nível (iniciante/intermediário/avançado) e cidade.
@@ -440,14 +440,14 @@ export function Pistas() {
                 </p>
               ) : null}
               <span className="text-display mt-4 block max-w-full whitespace-normal break-words text-xs text-accent transition-colors group-hover:text-primary">
-                Ver mapa e comentários →
+                Ver detalhes →
               </span>
             </button>
           ))}
         </div>
       )}
 
-      {/* ---------- popup da pista (mapa + detalhes + comentários) ---------- */}
+      {/* ---------- popup com detalhes da pista ---------- */}
       <Dialog open={!!aberta} onOpenChange={(o) => !o && setAberta(null)}>
         <DialogContent className="max-h-[85vh] overflow-y-auto border-border bg-popover">
           {aberta && (
