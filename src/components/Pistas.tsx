@@ -1,18 +1,15 @@
 /* =========================================================
-    Pistas — lista de pistas de skate com mapa e comentários
+    Pistas — cartões, detalhes e filtros das pistas
     ---------------------------------------------------------
     • Dados vêm da tabela `pistas` (leitura pública).
     • Filtros por nível (iniciante/intermediário/avançado) e cidade.
-    • Clique no card abre um popup com mapa do Google + comentários.
-    • Comentários usam a identidade local (sem login): o autor é o
-      id gerado no navegador (src/lib/local-user.ts).
+    • Clique no card abre um popup com os detalhes cadastrados.
     ========================================================= */
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Ruler, Star, Loader2, MessageSquare, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { GoogleMapView } from "@/components/GoogleMapView";
 import { useAuth } from "@/lib/use-auth";
 import { Link } from "@tanstack/react-router";
 import {
@@ -40,8 +37,6 @@ type Pista = {
   piso: string | null; // ex.: "concreto liso"
   nivel: Nivel;
   descricao: string | null;
-  lat: number; // coordenadas para o mapa
-  lng: number;
 };
 
 /* Um comentário/avaliação deixado numa pista */
@@ -54,6 +49,9 @@ type Comentario = {
   texto: string;
   created_at: string;
 };
+
+/* Comentários ficam escondidos até a feature ser concluída. */
+const MOSTRAR_COMENTARIOS_DA_GALERA = false;
 
 /* Opções do filtro de nível ("todos" mostra tudo) */
 const NIVEIS: { value: Nivel | "todos"; label: string }[] = [
@@ -118,7 +116,7 @@ function Estrelas({
     e cada pessoa só pode apagar o próprio comentário.
     ========================================================= */
 function Comentarios({ pista }: { pista: Pista }) {
-  // Conta logada (Google). Sem conta, o formulário vira convite para entrar.
+  // Conta logada. Sem conta, o formulário vira convite para entrar.
   const { user, displayName, avatarUrl } = useAuth();
 
   const [lista, setLista] = useState<Comentario[]>([]);
@@ -330,8 +328,7 @@ export function Pistas() {
           <p className="text-display text-sm text-accent">Onde andar</p>
           <h2 id="pistas-title" className="text-display mt-2 break-words text-4xl sm:text-5xl">Pistas</h2>
           <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-            Tamanho, piso, nível e localização no mapa. Clique numa pista para ver o mapa e
-            os comentários de quem já andou lá.
+            Tamanho, piso, nível e localização. Clique numa pista para ver os detalhes cadastrados.
           </p>
         </div>
         <Button
@@ -440,14 +437,14 @@ export function Pistas() {
                 </p>
               ) : null}
               <span className="text-display mt-4 block max-w-full whitespace-normal break-words text-xs text-accent transition-colors group-hover:text-primary">
-                Ver mapa e comentários →
+                Ver detalhes →
               </span>
             </button>
           ))}
         </div>
       )}
 
-      {/* ---------- popup da pista (mapa + detalhes + comentários) ---------- */}
+      {/* ---------- popup com detalhes da pista ---------- */}
       <Dialog open={!!aberta} onOpenChange={(o) => !o && setAberta(null)}>
         <DialogContent className="max-h-[85vh] overflow-y-auto border-border bg-popover">
           {aberta && (
@@ -462,9 +459,6 @@ export function Pistas() {
                   {aberta.endereco ?? `${aberta.cidade} — ${aberta.estado}`}
                 </DialogDescription>
               </DialogHeader>
-
-              {/* Mapa do Google centrado nas coordenadas da pista */}
-              <GoogleMapView lat={aberta.lat} lng={aberta.lng} title={aberta.nome} />
 
               {/* Ficha técnica: tamanho, piso, nível e cidade */}
               <dl className="mt-4 grid grid-cols-1 gap-3 text-sm min-[375px]:grid-cols-2">
@@ -505,8 +499,8 @@ export function Pistas() {
                 <p className="mt-3 text-sm text-muted-foreground">{aberta.descricao}</p>
               ) : null}
 
-              {/* Comentários da pista aberta */}
-              <Comentarios pista={aberta} />
+              {/* Feature futura: comentários da galera. Desativada até estar pronta. */}
+              {MOSTRAR_COMENTARIOS_DA_GALERA && <Comentarios pista={aberta} />}
             </>
           )}
         </DialogContent>
