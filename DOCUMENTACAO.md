@@ -90,7 +90,7 @@ A pessoa pode organizar treinos no navegador. Ao entrar com Google, funções co
 
 ### Pistas
 
-`src/components/Pistas.tsx` consulta os registros do Supabase e apresenta cartões, filtros e detalhes das pistas. A integração com Google Maps foi removida. Os comentários da galera permanecem desativados na interface para uma feature futura.
+`src/components/Pistas.tsx` consulta os registros do Supabase e apresenta cartões, filtros e detalhes das pistas. A visualização de mapas foi removida da aplicação. Os comentários da galera permanecem desativados na interface para uma feature futura.
 
 ### Feedback
 
