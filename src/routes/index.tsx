@@ -391,9 +391,9 @@ function Index() {
           <section
             id="secao-fundamentos"
             aria-labelledby="tricks-fundamentos-title"
-            className="scroll-mt-14 border-t border-border"
+            className="scroll-mt-14 border-t border-border px-4 py-16 sm:px-6 sm:py-20"
           >
-            <div className="mx-auto max-w-5xl px-4 pt-14 sm:px-6 sm:pt-16">
+            <div className="mx-auto max-w-5xl">
               <p className="text-display text-sm text-accent">Aprenda no seu ritmo</p>
               <h2 id="tricks-fundamentos-title" className="text-display mt-2 text-4xl sm:text-5xl">
                 Tricks e fundamentos
@@ -401,60 +401,77 @@ function Index() {
               <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
                 Comece pelos fundamentos e avance pela trilha de manobras para iniciantes.
               </p>
-            </div>
 
-            <Fundamentos />
+              <div className="mt-8 space-y-4">
+                <Fundamentos
+                  onGoToManobras={() => {
+                    setManobrasAbertas(true);
+                    requestAnimationFrame(() => go("manobras"));
+                  }}
+                />
 
-            {/* Trilha de iniciantes: inclui Ollies, Variais e Flip's */}
-            <section id="manobras" aria-labelledby="manobras-title" className="border-t border-border">
-            <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-display text-sm text-accent">Trilha de iniciantes</p>
-                  <h2 id="manobras-title" className="text-display mt-2 text-4xl sm:text-5xl">Manobras</h2>
-                  <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-                    Ollies, Variais e Flip's — escolha a categoria que quiser ver.
-                  </p>
+                {/* Trilha de iniciantes: inclui Ollies, Variais e Flip's */}
+                <div id="manobras" className="scroll-mt-14">
+                  <h3 id="manobras-title" className="sr-only">
+                    Manobras
+                  </h3>
+                  <button
+                    type="button"
+                    aria-expanded={manobrasAbertas}
+                    aria-controls="manobras-content"
+                    aria-label={`${manobrasAbertas ? "Recolher" : "Expandir"} Manobras`}
+                    onClick={() => setManobrasAbertas((v) => !v)}
+                    className="flex min-h-16 w-full min-w-0 items-center justify-between gap-4 rounded-lg border border-border bg-card px-5 py-4 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none"
+                  >
+                    <span className="text-display shrink-0 text-3xl text-primary sm:text-5xl">
+                      02
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="text-display block text-sm text-accent">
+                        Trilha de iniciantes
+                      </span>
+                      <span className="text-display mt-1 block break-words text-3xl sm:text-4xl">
+                        Manobras
+                      </span>
+                      <span className="mt-2 block text-sm leading-relaxed text-muted-foreground">
+                        Toque para {manobrasAbertas ? "recolher" : "explorar"} Ollies, Variais e Flip&apos;s — escolha a categoria que quiser ver.
+                      </span>
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`size-6 shrink-0 text-primary transition-transform duration-200 motion-reduce:transition-none ${manobrasAbertas ? "rotate-180" : ""}`}
+                    />
+                  </button>
+
+                  <div id="manobras-content" hidden={!manobrasAbertas} className="mt-6">
+                    <TrickCategoryTabs
+                      onNavigate={go}
+                      renderTrick={(t, i) => (
+                        <HoverCard key={t.name} openDelay={120} closeDelay={80}>
+                          <HoverCardTrigger asChild>
+                            <button
+                              onClick={() => setTrick(t)}
+                              className="min-w-0 break-words rounded-md border border-border bg-card px-4 py-5 text-left transition-all hover:border-primary hover:bg-secondary"
+                            >
+                              <span className="text-xs text-muted-foreground">
+                                {String(i + 1).padStart(2, "0")}
+                              </span>
+                              <span className="text-display mt-1 block text-lg leading-tight">
+                                {t.name}
+                              </span>
+                              <span className="text-display mt-1 block text-[10px] uppercase tracking-widest text-accent">
+                                {categoriaLabel[t.categoria]}
+                              </span>
+                            </button>
+                          </HoverCardTrigger>
+                          <TrickHoverPreview trick={t} videoUrl={videos[t.name]} />
+                        </HoverCard>
+                      )}
+                    />
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  aria-expanded={manobrasAbertas}
-                  aria-controls="manobras-content"
-                  aria-label={`${manobrasAbertas ? "Recolher" : "Expandir"} Manobras`}
-                  onClick={() => setManobrasAbertas((v) => !v)}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-border text-accent hover:border-primary hover:text-primary"
-                >
-                  <ChevronDown className={`size-5 transition-transform ${manobrasAbertas ? "rotate-180" : ""}`} />
-                </button>
               </div>
             </div>
-            <div id="manobras-content" hidden={!manobrasAbertas}>
-            <TrickCategoryTabs
-            onNavigate={go}
-            renderTrick={(t, i) => (
-              <HoverCard key={t.name} openDelay={120} closeDelay={80}>
-                <HoverCardTrigger asChild>
-                  <button
-                    onClick={() => setTrick(t)}
-                    className="min-w-0 break-words rounded-md border border-border bg-card px-4 py-5 text-left transition-all hover:border-primary hover:bg-secondary"
-                  >
-                    <span className="text-xs text-muted-foreground">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="text-display mt-1 block text-lg leading-tight">
-                      {t.name}
-                    </span>
-                    <span className="text-display mt-1 block text-[10px] uppercase tracking-widest text-accent">
-                      {categoriaLabel[t.categoria]}
-                    </span>
-                  </button>
-                </HoverCardTrigger>
-                <TrickHoverPreview trick={t} videoUrl={videos[t.name]} />
-              </HoverCard>
-            )}
-            />
-            </div>
-            </section>
           </section>
 
 

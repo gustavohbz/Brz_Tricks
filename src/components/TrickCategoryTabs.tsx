@@ -29,12 +29,11 @@ export function TrickCategoryTabs({
 
   return (
     <Tabs value={activeSection} onValueChange={setActiveSection}>
-      <section id="trilha" className="scroll-mt-14 px-4 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-5xl">
+      <div id="trilha" className="scroll-mt-14 pt-2">
           <p className="text-display text-sm text-accent">Trilha iniciante</p>
-          <h2 className="text-display mt-2 text-4xl sm:text-5xl">
+          <h4 className="text-display mt-2 text-3xl sm:text-4xl">
             Escolha por onde começar
-          </h2>
+          </h4>
 
           <TabsList
             aria-label="Categorias de manobras"
@@ -47,7 +46,7 @@ export function TrickCategoryTabs({
                 className="shadow-street group min-h-24 min-w-0 flex-col items-start justify-start whitespace-normal break-words rounded-lg border border-border bg-card p-3 text-left transition-all hover:-translate-y-1 hover:border-primary data-[state=active]:border-primary data-[state=active]:bg-secondary data-[state=active]:text-foreground sm:min-h-40 sm:p-6"
               >
                 <span className="text-display text-2xl text-muted-foreground transition-colors group-data-[state=active]:text-primary sm:text-5xl">
-                  {String(index + 2).padStart(2, "0")}
+                  {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="text-display mt-1 text-sm leading-tight sm:mt-3 sm:text-2xl">
                   {section.title}
@@ -88,8 +87,7 @@ export function TrickCategoryTabs({
               Vídeos recomendados →
             </button>
           </div>
-        </div>
-      </section>
+      </div>
 
       {sections.map((section) => {
         const filter = filters[section.id] ?? "todas";
@@ -100,13 +98,12 @@ export function TrickCategoryTabs({
 
         return (
           <TabsContent key={section.id} value={section.id} className="mt-0">
-            <section id={section.id} className="border-t border-border px-4 py-16 sm:px-6 sm:py-24">
-              <div className="mx-auto max-w-5xl">
+            <div id={section.id} className="mt-8 border-t border-border pt-8">
                 <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
                   <div className="min-w-0">
-                    <h2 className="text-display break-words text-4xl sm:text-6xl">
+                    <h4 className="text-display break-words text-3xl sm:text-5xl">
                       {section.title}
-                    </h2>
+                    </h4>
                     <p className="mt-2 max-w-lg text-sm text-muted-foreground">
                       {section.tagline}
                     </p>
@@ -193,8 +190,7 @@ export function TrickCategoryTabs({
                     </div>
                   )}
                 </div>
-              </div>
-            </section>
+            </div>
           </TabsContent>
         );
       })}

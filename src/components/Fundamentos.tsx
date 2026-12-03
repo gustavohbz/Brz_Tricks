@@ -49,19 +49,14 @@ const fundamentals = [
   },
 ] as const;
 
-export function Fundamentos() {
+export function Fundamentos({ onGoToManobras }: { onGoToManobras?: () => void }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <section
-      id="fundamentos"
-      aria-labelledby="fundamentos-title"
-      className="scroll-mt-14 px-4 py-16 sm:px-6 sm:py-20"
-    >
-      <div className="mx-auto max-w-5xl">
-        <h2 id="fundamentos-title" className="sr-only">
+    <div id="fundamentos" className="scroll-mt-14">
+        <h3 id="fundamentos-title" className="sr-only">
           Fundamentos
-        </h2>
+        </h3>
         <button
           type="button"
           aria-expanded={expanded}
@@ -104,9 +99,9 @@ export function Fundamentos() {
                   className="group min-w-0 rounded-lg border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary motion-reduce:transition-none"
                 >
                   <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-                    <h3 className="text-display min-w-0 break-words text-xl leading-tight sm:text-2xl">
+                    <h4 className="text-display min-w-0 break-words text-xl leading-tight sm:text-2xl">
                       {item.title}
-                    </h3>
+                    </h4>
                     <span className="text-display max-w-full rounded-full border border-primary/40 bg-secondary px-3 py-1 text-xs text-primary">
                       {item.focus}
                     </span>
@@ -136,15 +131,25 @@ export function Fundamentos() {
           ))}
             </div>
 
-            <a
-              href="#trilha"
-              className="text-display mt-6 inline-flex min-h-11 max-w-full items-center gap-2 rounded-md border border-border px-4 py-2 text-sm text-accent transition-colors hover:border-primary hover:text-primary"
-            >
-              Ir para a trilha de manobras
-              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-            </a>
+            {onGoToManobras ? (
+              <button
+                type="button"
+                onClick={onGoToManobras}
+                className="text-display mt-6 inline-flex min-h-11 max-w-full items-center gap-2 rounded-md border border-border px-4 py-2 text-sm text-accent transition-colors hover:border-primary hover:text-primary"
+              >
+                Ir para a trilha de manobras
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+              </button>
+            ) : (
+              <a
+                href="#manobras"
+                className="text-display mt-6 inline-flex min-h-11 max-w-full items-center gap-2 rounded-md border border-border px-4 py-2 text-sm text-accent transition-colors hover:border-primary hover:text-primary"
+              >
+                Ir para a trilha de manobras
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+              </a>
+            )}
         </div>
-      </div>
-    </section>
+    </div>
   );
 }
