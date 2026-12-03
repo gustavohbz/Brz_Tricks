@@ -549,11 +549,45 @@ function Index() {
           {/* =================================================
               FOOTER
               ================================================= */}
-          <footer className="border-t border-border px-4 py-8 sm:px-6 sm:py-10">
-            <Feedback />
-            <p className="mt-8 text-center text-xs uppercase tracking-widest text-muted-foreground">
-              Caia, levante, repita.
-            </p>
+          <footer className="border-t border-border px-4 py-10 sm:px-6 sm:py-12">
+            <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2">
+              <nav aria-label="Acesso rápido">
+                <h2 className="text-display text-xl text-primary">Acesso rápido</h2>
+                <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                  <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#secao-fundamentos">Fundamentos e manobras</a></li>
+                  <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#cronograma">Cronograma</a></li>
+                  <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#pistas">Pistas</a></li>
+                  <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#dicas">Dicas</a></li>
+                  <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#videos">Vídeos</a></li>
+                  <li><a className="text-muted-foreground transition-colors hover:text-primary" href="#feedback">Feedback</a></li>
+                  <li><Link className="text-muted-foreground transition-colors hover:text-primary" to="/perfil">Perfil</Link></li>
+                  <li><Link className="text-muted-foreground transition-colors hover:text-primary" to="/treinos">Meus treinos</Link></li>
+                </ul>
+              </nav>
+
+              <address className="not-italic md:text-right">
+                <h2 className="text-display text-xl text-primary">Gustavo Brauza</h2>
+                <div className="mt-4 flex flex-col gap-3 text-sm md:items-end">
+                  <a
+                    href="https://www.instagram.com/gustavohsbb/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    Instagram: @gustavohsbb
+                  </a>
+                  <a
+                    href="mailto:gustavosantosgmn@gmail.com"
+                    className="break-all text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    gustavosantosgmn@gmail.com
+                  </a>
+                </div>
+              </address>
+            </div>
+            <div className="mx-auto mt-10 max-w-6xl border-t border-border pt-6">
+              <Feedback />
+            </div>
           </footer>
         </>
       )}
