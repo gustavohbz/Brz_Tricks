@@ -1,10 +1,10 @@
 /* =========================================================
    CRONOGRAMA DE TREINOS
    ---------------------------------------------------------
-   O usuário monta uma semana de treino escolhendo manobras
-   que já existem em src/data/tricks.ts.
+   O usuário monta uma semana com manobras do catálogo e atividades de
+   fortalecimento/preparação. O plano é salvo localmente ou na conta.
    Estado:
-   • plan  → { "seg": ["Ollie", ...], ... } salvo em localStorage
+   • plan  → dias + marcador de inclusão padrão do alongamento
    • day   → dia selecionado para adicionar manobras
    • query → filtro de busca da lista de manobras
    ========================================================= */
@@ -83,7 +83,7 @@ export function Cronograma({
     }
   }, [controlled, localPlan]);
 
-  /* --- lista de manobras filtrada pela busca --- */
+  /* --- catálogo de manobras e atividades filtrado pela busca --- */
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const activities = [
