@@ -4,7 +4,7 @@ Este documento explica como o BRZ Tricks está organizado, como os dados percorr
 
 ## Visão geral
 
-O BRZ Tricks é uma aplicação web gratuita para skatistas. O conteúdo das manobras é mantido no código. A aplicação também oferece treinos, perfil, dicas, feedback e recursos de pistas. A interface usa React e TypeScript; TanStack Start cuida das rotas e funções no servidor. Supabase fornece autenticação e banco de dados, e Google Maps mostra localizações.
+O BRZ Tricks é uma aplicação web gratuita para skatistas. O conteúdo das manobras é mantido no código. A aplicação também oferece treinos, perfil, dicas, feedback e recursos de pistas. A interface usa React e TypeScript; TanStack Start cuida das rotas e funções no servidor. Supabase fornece autenticação e banco de dados.
 
 ```text
 Navegador
@@ -181,5 +181,5 @@ Depois de mudar o schema, atualize/regenere os tipos do Supabase pelo fluxo de g
 2. Veja `src/routes/index.tsx` para a página inicial.
 3. Siga `src/routes/treinos.tsx` e `src/components/Cronograma.tsx` para o fluxo de treinos.
 4. Leia `src/lib/account.functions.ts` e `src/integrations/supabase/auth-middleware.ts` para salvamento autenticado.
-5. Consulte `src/components/Pistas.tsx`, `src/components/GoogleMapView.tsx` e as migrations para a área de pistas.
+5. Consulte `src/components/Pistas.tsx` e as migrations para a área de pistas.
 6. Consulte `package.json` para comandos e `playwright.config.ts` para os navegadores de teste.
