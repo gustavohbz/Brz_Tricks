@@ -3,9 +3,7 @@
     ---------------------------------------------------------
     • Dados vêm da tabela `pistas` (leitura pública).
     • Filtros por nível (iniciante/intermediário/avançado) e cidade.
-    • Clique no card abre um popup com mapa do Google + comentários.
-    • Comentários usam a identidade local (sem login): o autor é o
-      id gerado no navegador (src/lib/local-user.ts).
+    • Clique no card abre um popup com os detalhes cadastrados.
     ========================================================= */
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Ruler, Star, Loader2, MessageSquare, ChevronDown } from "lucide-react";
@@ -118,7 +116,7 @@ function Estrelas({
     e cada pessoa só pode apagar o próprio comentário.
     ========================================================= */
 function Comentarios({ pista }: { pista: Pista }) {
-  // Conta logada (Google). Sem conta, o formulário vira convite para entrar.
+  // Conta logada. Sem conta, o formulário vira convite para entrar.
   const { user, displayName, avatarUrl } = useAuth();
 
   const [lista, setLista] = useState<Comentario[]>([]);
