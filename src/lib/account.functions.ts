@@ -10,9 +10,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sanitizeSetup, type Setup } from "@/lib/setup";
+import { normalizePlan, PLAN_DAY_IDS, type Plan } from "@/lib/training-plan";
 
 /** Formato do cronograma: dia da semana → lista de manobras */
-export type CloudPlan = Record<string, string[]>;
+export type CloudPlan = Plan;
 
 /** Dados da conta como o site precisa ver */
 export type AccountInfo = {
@@ -50,14 +51,13 @@ export const getMyAccount = createServerFn({ method: "GET" })
 export const saveMyPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { plan: CloudPlan }) => {
-    // Limpa a entrada: no máximo 7 dias, 30 manobras por dia
-    const limpo: CloudPlan = {};
-    for (const [dia, manobras] of Object.entries(input.plan ?? {}).slice(0, 7)) {
-      if (!Array.isArray(manobras)) continue;
-      limpo[dia.slice(0, 10)] = manobras
-        .filter((m): m is string => typeof m === "string")
+    // Aceita somente os sete dias, até 30 atividades por dia.
+    const limpo = normalizePlan(input?.plan);
+    for (const dia of PLAN_DAY_IDS) {
+      limpo[dia] = limpo[dia]
+        .filter((item) => typeof item === "string")
         .slice(0, 30)
-        .map((m) => m.slice(0, 80));
+        .map((item) => item.slice(0, 80));
     }
     return { plan: limpo };
   })
