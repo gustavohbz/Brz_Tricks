@@ -17,6 +17,7 @@ import {
   type PlanDay,
 } from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DAYS = [
   { id: "seg", label: "Segunda" },
@@ -258,40 +259,70 @@ export function Cronograma({
           <label htmlFor="tipo-treino" className="mt-5 block text-display text-xs text-primary">
             1. Tipo de treino
           </label>
-          <select
-            id="tipo-treino"
-            value={trainingType}
-            onChange={(event) => {
-              const nextType = event.target.value as TrainingType;
-              setTrainingType(nextType);
-              setCategory(CATEGORIES[nextType][0]?.id ?? fallbackCategory.id);
-              setQuery("");
-              setActivityName("");
-            }}
-            className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
-          >
-            {TRAINING_TYPES.map((type) => (
-              <option key={type.id} value={type.id}>{type.label}</option>
-            ))}
-          </select>
+          <TooltipProvider delayDuration={350}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <select
+                  id="tipo-treino"
+                  value={trainingType}
+                  onChange={(event) => {
+                    const nextType = event.target.value as TrainingType;
+                    setTrainingType(nextType);
+                    setCategory(CATEGORIES[nextType][0]?.id ?? fallbackCategory.id);
+                    setQuery("");
+                    setActivityName("");
+                  }}
+                  className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
+                >
+                  {TRAINING_TYPES.map((type) => (
+                    <option key={type.id} value={type.id}>{type.label}</option>
+                  ))}
+                </select>
+              </TooltipTrigger>
+              {trainingType === "FORTALECIMENTO" && (
+                <TooltipContent
+                  side="top"
+                  align="start"
+                  className="max-w-[calc(100vw-2rem)] whitespace-normal text-left leading-relaxed"
+                >
+                  O fortalecimento serve para que você previna lesões e tenha mais longevidade no seu rolê, tão importante quanto manobrar é ter longevidade
+                </TooltipContent>
+              )}
+            </Tooltip>
+          </TooltipProvider>
 
           <label htmlFor="categoria-treino" className="mt-5 block text-display text-xs text-primary">
             2. Categoria
           </label>
-          <select
-            id="categoria-treino"
-            value={selectedCategory.id}
-            onChange={(event) => {
-              setCategory(event.target.value);
-              setQuery("");
-              setActivityName("");
-            }}
-            className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
-          >
-            {categories.map((item) => (
-              <option key={item.id} value={item.id}>{item.label}</option>
-            ))}
-          </select>
+          <TooltipProvider delayDuration={350}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <select
+                  id="categoria-treino"
+                  value={selectedCategory.id}
+                  onChange={(event) => {
+                    setCategory(event.target.value);
+                    setQuery("");
+                    setActivityName("");
+                  }}
+                  className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
+                >
+                  {categories.map((item) => (
+                    <option key={item.id} value={item.id}>{item.label}</option>
+                  ))}
+                </select>
+              </TooltipTrigger>
+              {trainingType === "FORTALECIMENTO" && selectedCategory.id === "condicionamento" && (
+                <TooltipContent
+                  side="top"
+                  align="start"
+                  className="max-w-[calc(100vw-2rem)] whitespace-normal text-left leading-relaxed"
+                >
+                  Condicionamento não se limita ao skate, fazer corridas leves na semana também te ajuda a ter aquele pique na hora das tricks e ter um gás absurdo
+                </TooltipContent>
+              )}
+            </Tooltip>
+          </TooltipProvider>
 
           {hasCatalog ? (
             <>
