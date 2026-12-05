@@ -15,8 +15,8 @@
 /* =========================================================
    1) IMPORTS
    ========================================================= */
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start"; // registra o arquivo como rota + links internos
+import { createFileRoute, Link } from "@tanstack/react-router"; // registra o arquivo como rota + links internos
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react"; // hooks usados nesta página
 import { ArrowUpRight, ChevronDown, PlayCircle } from "lucide-react"; // ícones
 
@@ -266,14 +266,7 @@ function TrickVideoField({
             allow="autoplay; encrypted-media; fullscreen"
             className="aspect-video w-full rounded-md bg-secondary"
           />
-        ) : (
-          <video
-            src={current}
-            controls
-            playsInline
-            className="aspect-video w-full rounded-md bg-secondary object-cover"
-          />
-        )
+        ) : null
       ) : (
         <div className="flex aspect-video w-full flex-col items-center justify-center gap-1 rounded-md bg-secondary text-muted-foreground">
           <PlayCircle className="size-7" />
