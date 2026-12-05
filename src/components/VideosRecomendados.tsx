@@ -74,8 +74,11 @@ export function VideosRecomendados() {
             return (
               <CarouselItem key={video.id} className="flex basis-full sm:basis-1/2">
                 <article className="shadow-street flex w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-                  {/* --- previewzinha / player --- */}
-                  <div className="aspect-video w-full bg-secondary">
+                  {/* --- previewzinha / player ---
+                      A capa fica em absolute dentro de um bloco 16:9 fixo:
+                      assim a altura do vídeo não depende da imagem nem muda
+                      quando o player entra no lugar da capa. */}
+                  <div className="relative aspect-video w-full shrink-0 bg-secondary">
                     {isPlaying ? (
                       <iframe
                         src={`${embed}?autoplay=1&rel=0`}
@@ -88,7 +91,7 @@ export function VideosRecomendados() {
                         type="button"
                         onClick={() => setPlaying(video.id)}
                         aria-label={`Assistir ${video.title}`}
-                        className="group relative block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                        className="group absolute inset-0 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                       >
                         {thumb ? (
                           <img
