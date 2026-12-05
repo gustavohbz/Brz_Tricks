@@ -45,10 +45,10 @@ export const recommendedVideos: RecommendedVideo[] = [
     url: "https://www.youtube.com/watch?v=QkeOAcj8Y5k",
   },
   {
-    id: "lawrence-ravail-reunion",
-    title: "Lawrence Ravail's \"Réunion\" Part",
-    author: "ThrasherMagazine",
-    desc: "Part completa para ver manobras de rua bem executadas.",
-    url: "https://www.youtube.com/watch?v=p6H-Q_pXUec",
+    id: "cisco-china-tour",
+    title: "CISCO CHINA TOUR",
+    author: "CISCO SKATE",
+    desc: "Part de viagem para ver linhas de rua e ruas diferentes.",
+    url: "https://www.youtube.com/watch?v=Ihi8vUKFLP8",
   },
 ];
