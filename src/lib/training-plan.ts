@@ -60,7 +60,7 @@ export function normalizePlan(value: unknown): Plan {
   const alreadyHasStretching = PLAN_DAY_IDS.some((day) =>
     plan[day].includes(WEEKLY_STRETCHING),
   );
-  if (source.stretchingDefaultApplied !== true && !alreadyHasStretching) {
+  if (source["stretchingDefaultApplied"] !== true && !alreadyHasStretching) {
     plan.seg = [WEEKLY_STRETCHING, ...plan.seg];
   }
 

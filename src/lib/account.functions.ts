@@ -36,7 +36,7 @@ export const getMyAccount = createServerFn({ method: "GET" })
       .maybeSingle();
 
     return {
-      planData: (profile?.plan as CloudPlan | null) ?? {},
+      planData: normalizePlan(profile?.plan),
       displayName: profile?.display_name ?? null,
       avatarUrl: profile?.avatar_url ?? null,
       setup: sanitizeSetup({

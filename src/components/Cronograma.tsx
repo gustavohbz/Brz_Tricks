@@ -153,7 +153,9 @@ export function Cronograma({
   const [activityName, setActivityName] = useState("");
 
   const categories = CATEGORIES[trainingType];
-  const selectedCategory = categories.find((item) => item.id === category) ?? categories[0];
+  const fallbackCategory = categories[0] ?? { id: "flat", label: "Flat" };
+  const selectedCategory =
+    categories.find((item) => item.id === category) ?? fallbackCategory;
   const isFlatTricks = trainingType === "TRICKS" && selectedCategory.id === "flat";
   const hasCatalog = isFlatTricks || trainingType === "FORTALECIMENTO";
 
@@ -262,7 +264,7 @@ export function Cronograma({
             onChange={(event) => {
               const nextType = event.target.value as TrainingType;
               setTrainingType(nextType);
-              setCategory(CATEGORIES[nextType][0].id);
+              setCategory(CATEGORIES[nextType][0]?.id ?? fallbackCategory.id);
               setQuery("");
               setActivityName("");
             }}
