@@ -17,6 +17,12 @@ import {
   type PlanDay,
 } from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const DAYS = [
   { id: "seg", label: "Segunda" },
@@ -63,6 +69,11 @@ const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
 );
 
 const ENTRY_PREFIX = "brz-planner-v1:";
+
+/** Aviso que aparece ao passar o mouse em "Tipo de treino" quando
+ *  a opção escolhida é Fortalecimento. */
+const FORTALECIMENTO_NOTE =
+  "O fortalecimento serve para que você previna lesões e tenha mais longevidade no seu rolê,tão importante quanto manobrar é ter longevidade";
 
 type ScheduledEntry = {
   type: TrainingType;
@@ -151,6 +162,9 @@ export function Cronograma({
   const [category, setCategory] = useState("flat");
   const [query, setQuery] = useState("");
   const [activityName, setActivityName] = useState("");
+  // o aviso de Fortalecimento só abre por controle: assim ele aparece
+  // apenas quando a opção escolhida é Fortalecimento
+  const [noteOpen, setNoteOpen] = useState(false);
 
   const categories = CATEGORIES[trainingType];
   const fallbackCategory = categories[0] ?? { id: "flat", label: "Flat" };
@@ -258,22 +272,38 @@ export function Cronograma({
           <label htmlFor="tipo-treino" className="mt-5 block text-display text-xs text-primary">
             1. Tipo de treino
           </label>
-          <select
-            id="tipo-treino"
-            value={trainingType}
-            onChange={(event) => {
-              const nextType = event.target.value as TrainingType;
-              setTrainingType(nextType);
-              setCategory(CATEGORIES[nextType][0]?.id ?? fallbackCategory.id);
-              setQuery("");
-              setActivityName("");
-            }}
-            className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
-          >
-            {TRAINING_TYPES.map((type) => (
-              <option key={type.id} value={type.id}>{type.label}</option>
-            ))}
-          </select>
+          <TooltipProvider delayDuration={150}>
+            <Tooltip
+              open={trainingType === "FORTALECIMENTO" && noteOpen}
+              onOpenChange={setNoteOpen}
+            >
+              <TooltipTrigger asChild>
+                <select
+                  id="tipo-treino"
+                  value={trainingType}
+                  onChange={(event) => {
+                    const nextType = event.target.value as TrainingType;
+                    setTrainingType(nextType);
+                    setCategory(CATEGORIES[nextType][0]?.id ?? fallbackCategory.id);
+                    setQuery("");
+                    setActivityName("");
+                  }}
+                  className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
+                >
+                  {TRAINING_TYPES.map((type) => (
+                    <option key={type.id} value={type.id}>{type.label}</option>
+                  ))}
+                </select>
+              </TooltipTrigger>
+              <TooltipContent
+                side="bottom"
+                align="start"
+                className="max-w-xs px-4 py-3 text-sm leading-relaxed"
+              >
+                {FORTALECIMENTO_NOTE}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
 
           <label htmlFor="categoria-treino" className="mt-5 block text-display text-xs text-primary">
             2. Categoria
