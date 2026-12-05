@@ -64,13 +64,13 @@ export const Route = createFileRoute("/")({
 
   head: () => ({
     meta: [
-      { title: "Brauza Skate Co. — Manobras e fundamentos de skate" },
+      { title: "Brauza Skate Co. | De Skatista para Skatista" },
       {
         name: "description",
         content:
           "Aprenda fundamentos e explore 25 manobras de skate explicadas passo a passo.",
       },
-      { property: "og:title", content: "Brauza Skate Co. — Manobras e fundamentos de skate" },
+      { property: "og:title", content: "Brauza Skate Co. | De Skatista para Skatista" },
       {
         property: "og:description",
         content: "Guia iniciante de skate com 30 manobras explicadas passo a passo.",
