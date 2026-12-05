@@ -13,7 +13,6 @@ export type RecommendedVideo = {
   title: string;
   /** canal / autor do vídeo */
   author: string;
-  desc: string;
   /** link do YouTube (watch, youtu.be ou shorts) */
   url: string;
 };
@@ -26,7 +25,7 @@ export type RecommendedVideo = {
       (só um vídeo toca por vez).
    4. A partir de `url`, youtubeThumb() monta a capa e youtubeEmbed()
       monta o player incorporado (src/lib/trick-videos.ts).
-   5. Para adicionar: copie um bloco, troque id/título/canal/descrição
+   5. Para adicionar: copie um bloco, troque id/título/canal
       e cole o link do YouTube. Para remover: apague o bloco.
    --------------------------------------------------------- */
 export const recommendedVideos: RecommendedVideo[] = [
@@ -34,21 +33,18 @@ export const recommendedVideos: RecommendedVideo[] = [
     id: "shane-goes-2",
     title: "Shane Goes 2",
     author: "ThrasherMagazine",
-    desc: "Boa para assistir quando precisar de inspiração antes de treinar.",
     url: "https://www.youtube.com/watch?v=Q_5yQ-5zLXM",
   },
   {
     id: "braille-ollie-tutorial",
     title: "The Fastest Way to Learn How to Ollie",
     author: "Braille Skateboarding",
-    desc: "Tutorial passo a passo para quem está aprendendo o ollie.",
     url: "https://www.youtube.com/watch?v=QkeOAcj8Y5k",
   },
   {
     id: "cisco-china-tour",
     title: "CISCO CHINA TOUR",
     author: "CISCO SKATE",
-    desc: "Part de viagem para ver linhas de rua e ruas diferentes.",
     url: "https://www.youtube.com/watch?v=Ihi8vUKFLP8",
   },
 ];

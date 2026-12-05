@@ -109,7 +109,6 @@ export function VideosRecomendados() {
                   <div className="flex flex-1 flex-col p-4">
                     <p className="text-display break-words text-lg leading-tight">{video.title}</p>
                     <p className="mt-1 break-words text-xs text-muted-foreground">{video.author}</p>
-                    <p className="mt-2 break-words text-xs text-muted-foreground">{video.desc}</p>
 
                     <div className="mt-auto flex flex-wrap items-center gap-4 pt-3">
                       <a
