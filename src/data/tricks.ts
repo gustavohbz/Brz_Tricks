@@ -24,7 +24,7 @@ export type Trick = {
   categoria: Categoria;
   desc: string;
   steps: string[];
-  /** URL de vídeo (mp4/webm) mostrada no popup de hover. Opcional. */
+  /** URL HTTPS de um vídeo do YouTube exibida no popup da manobra. Opcional. */
   video?: string;
 };
 
@@ -44,6 +44,7 @@ export const sections: Section[] = [
     tricks: [
       {
         name: "Ollie",
+        video: "https://www.youtube.com/watch?v=pf8JXjOuSRQ",
         level: "Fundamento",
         categoria: "iniciante",
         desc: "O pulo base do skate: tail no chão e arraste do pé da frente.",
@@ -51,6 +52,7 @@ export const sections: Section[] = [
       },
       {
         name: "Nollie",
+        video: "https://www.youtube.com/watch?v=v0t_ZVAOC8w",
         level: "Iniciante+",
         categoria: "iniciante",
         desc: "O mesmo ollie, mas batendo o nose com o pé da frente.",
@@ -58,6 +60,7 @@ export const sections: Section[] = [
       },
       {
         name: "Switch Ollie",
+        video: "https://www.youtube.com/watch?v=q1y4cg2n4Ys",
         level: "Iniciante+",
         categoria: "amador",
         desc: "Ollie com a base invertida — treina os dois lados do corpo.",
