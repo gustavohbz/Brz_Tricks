@@ -15,7 +15,8 @@
 /* =========================================================
    1) IMPORTS
    ========================================================= */
-import { createFileRoute, Link } from "@tanstack/react-router"; // registra o arquivo como rota + links internos
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start"; // registra o arquivo como rota + links internos
 import { useEffect, useState } from "react"; // hooks usados nesta página
 import { ArrowUpRight, ChevronDown, PlayCircle } from "lucide-react"; // ícones
 
@@ -34,7 +35,9 @@ import {
   useTrickVideos,
   youtubeEmbed,
   isValidVideoUrl,
+  normalizeYouTubeVideoUrl,
 } from "@/lib/trick-videos"; // links de vídeo salvos pelo usuário
+import { validateTrickVideoUrl } from "@/lib/trick-videos.functions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -87,7 +90,7 @@ export const Route = createFileRoute("/")({
    ========================================================= */
 function TrickHoverPreview({ trick, videoUrl }: { trick: Trick; videoUrl?: string | undefined }) {
   // link colado pelo usuário tem prioridade sobre o do arquivo de dados
-  const src = videoUrl || trick.video;
+  const src = normalizeYouTubeVideoUrl(videoUrl) ?? normalizeYouTubeVideoUrl(trick.video) ?? "";
   const embed = src ? youtubeEmbed(src) : null;
 
   return (
@@ -105,8 +108,6 @@ function TrickHoverPreview({ trick, videoUrl }: { trick: Trick; videoUrl?: strin
             allow="autoplay; encrypted-media"
             className="size-full"
           />
-        ) : src ? (
-          <video src={src} muted loop autoPlay playsInline className="size-full object-cover" />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground">
             <PlayCircle className="size-7" />
@@ -217,9 +218,11 @@ function TrickVideoField({
   onSave: (url: string) => void;
   onRemove: () => void;
 }) {
-  const current = videoUrl || trick.video || "";
+  const current = normalizeYouTubeVideoUrl(videoUrl) ?? normalizeYouTubeVideoUrl(trick.video) ?? "";
   const [draft, setDraft] = useState(videoUrl ?? "");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const validateVideo = useServerFn(validateTrickVideoUrl);
 
   // ao trocar de manobra, recarrega o campo com o link daquela manobra
   useEffect(() => {
@@ -229,7 +232,7 @@ function TrickVideoField({
 
   const embed = current ? youtubeEmbed(current) : null;
 
-  const save = () => {
+  const save = async () => {
     const value = draft.trim();
     if (!value) {
       onRemove();
@@ -237,11 +240,19 @@ function TrickVideoField({
       return;
     }
     if (!isValidVideoUrl(value)) {
-      setError("Use um link http(s) de vídeo ou do YouTube.");
+      setError("Use um link válido de vídeo do YouTube.");
       return;
     }
     setError("");
-    onSave(value);
+    setSaving(true);
+    try {
+      const result = await validateVideo({ data: { url: value } });
+      onSave(result.url);
+    } catch {
+      setError("Não foi possível validar. Informe um link válido de vídeo do YouTube.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -284,18 +295,18 @@ function TrickVideoField({
             value={draft}
             onChange={(e) => setDraft(e.target.value.slice(0, 500))}
             onKeyDown={(e) => e.key === "Enter" && save()}
-            placeholder="https://youtube.com/watch?v=... ou /videos/kickflip.mp4"
+            placeholder="https://youtube.com/watch?v=..."
             className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus:border-primary sm:text-sm"
           />
-          <Button onClick={save} className="text-display shrink-0">
-            Salvar
+          <Button onClick={save} disabled={saving} className="text-display shrink-0">
+            {saving ? "Validando..." : "Salvar"}
           </Button>
         </div>
         {error ? (
           <p className="mt-2 text-xs text-destructive">{error}</p>
         ) : (
           <p className="mt-2 text-[11px] text-muted-foreground">
-            Aceita YouTube, Shorts ou arquivo .mp4/.webm. Salvo neste navegador.
+            Aceita links de vídeos do YouTube, incluindo Shorts. Salvo neste navegador.
           </p>
         )}
         {videoUrl && (
