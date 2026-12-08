@@ -1,4 +1,6 @@
 # Requested changes
+- [x] Make the home background logo deployment-independent with `/icon-512.png`; preview loads it without errors and Vercel already serves that public image successfully.
+- [ ] Confirm the corrected background on https://brz-tricks.vercel.app/ after Vercel deploys the latest commit; the current hosted homepage still has the old Lovable-only image path.
 - [x] Create marketplace and apply products migrations; validated required photo/maximum four, comma price, creation, edit/reload, WhatsApp, mobile and owner soft-delete; owner hard-delete and deleted visibility denied.
 - [ ] Verify admin deleted-list/hard-delete end-to-end: no account has the admin role; requires the user to identify the administrator.
 - [x] Restore package installation via the official registry; frozen install succeeds, build OK, all four pages and profile/beginner interactions verified without runtime errors; 16 tests pass.

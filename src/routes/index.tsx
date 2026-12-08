@@ -26,7 +26,6 @@ import { getRoadmap, categoriaLabel, sections, type Trick } from "@/data/tricks"
 import { TrickCategoryTabs } from "@/components/TrickCategoryTabs";
 import { Dicas } from "@/components/Dicas"; // seção de curiosidades e dicas
 import { AdvertisingBanner } from "@/components/AdvertisingBanner";
-import brauzaLogo from "@/assets/brauza-logo.png.asset.json";
 import { Fundamentos } from "@/components/Fundamentos";
 import { Feedback } from "@/components/Feedback";
 import { Pistas } from "@/components/Pistas"; // seção de pistas de skate (mapa + comentários)
@@ -361,7 +360,7 @@ function Index() {
       <section className="surface-asphalt relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 text-center sm:px-6">
         {/* Logo de fundo: transparente e desfocada atrás do texto de boas-vindas */}
         <img
-          src={brauzaLogo.url}
+          src="/icon-512.png"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/2 w-[min(90vw,720px)] -translate-x-1/2 -translate-y-1/2 opacity-20 blur-sm"
