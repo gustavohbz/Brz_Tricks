@@ -205,16 +205,16 @@ export function SiteHeader() {
           <DialogHeader>
             <DialogTitle className="text-display break-words pr-12 text-3xl">Sua identidade</DialogTitle>
             <DialogDescription>
-              Use até 23 letras Unicode e espaços. O nome fica salvo neste navegador.
+              Use até 100 caracteres: letras, números, espaços e hífen (-). O nome fica salvo neste navegador.
             </DialogDescription>
           </DialogHeader>
 
-          {/* Campo: nome com no máximo 23 letras e espaços */}
+          {/* Campo: nome com até 100 letras, números, espaços e hífen */}
           <label className="block">
             <span className="text-display text-xs text-primary">Nome</span>
             <input
               value={nome}
-              maxLength={23}
+              maxLength={100}
               autoComplete="name"
               onChange={(e) => setNome(sanitizeProfileName(e.target.value))}
               placeholder="Ex.: Gustavo"

@@ -12,7 +12,7 @@ describe("skate setup", () => {
         bearing: "Abec 7",
         id: "outra-coisa",
       }),
-      { truck: "139mm", shape: '8.0"', wheel: "53mm 99A", bearing: "Abec 7" },
+      { truck: "139mm", shape: '80', wheel: "53mm 99A", bearing: "Abec 7" },
     );
   });
 

@@ -57,7 +57,7 @@ function Field({
   onChange,
   placeholder,
   sanitize,
-  maxLength = 60,
+  maxLength = 100,
   autoComplete = "off",
 }: {
   label: string;
@@ -227,7 +227,7 @@ function PerfilPage() {
               value={nome}
               onChange={setNome}
               sanitize={sanitizeProfileName}
-              maxLength={23}
+              maxLength={100}
               autoComplete="name"
               placeholder="Ex.: Gustavo"
             />
@@ -255,7 +255,7 @@ function PerfilPage() {
             value={setup.shape}
             onChange={(v) => setSetup((s) => ({ ...s, shape: v }))}
             sanitize={sanitizeSetupValue}
-            placeholder='Ex.: 8.0"'
+            placeholder="Ex.: 8-0"
           />
           <Field
             label="Roda"

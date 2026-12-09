@@ -22,3 +22,5 @@
 - Account persistence uses profiles only, with no subscription dependency; preserve Google profile creation without billing records so free account saving stays independent of legacy billing structures.
 - Remembered login is a browser-local navigation preference only, never authentication; profile controls derive from the actual session, saved local identity, and that preference to avoid treating a blank auto-generated identity as a returning account.
 - Prebundle shared Radix UI and OAuth dependencies in Vite's initial optimization pass to prevent late discovery from mixing React runtime generations in an open preview; preserve the config package's built-in React deduplication.
+
+- Free-text fields share `text-input.ts` sanitization and Zod validation; enforce the same allowlist on Cloud writes, preserve structured planner metadata, and leave feedback and format-specific fields independent.

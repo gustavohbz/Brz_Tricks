@@ -1,4 +1,6 @@
 # Requested changes
+- [ ] Validar textos livres com até 100 letras, números, espaços e hífen no cronograma e demais formulários, também ao salvar.
+- [x] Preservar o campo de feedback e sua validação existente, sem alterações.
 - [x] Make the home background logo deployment-independent with `/icon-512.png`; preview loads it without errors and Vercel already serves that public image successfully.
 - [ ] Confirm the corrected background on https://brz-tricks.vercel.app/ after Vercel deploys the latest commit; the current hosted homepage still has the old Lovable-only image path.
 - [x] Create marketplace and apply products migrations; validated required photo/maximum four, comma price, creation, edit/reload, WhatsApp, mobile and owner soft-delete; owner hard-delete and deleted visibility denied.

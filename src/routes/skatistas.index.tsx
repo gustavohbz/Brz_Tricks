@@ -44,10 +44,10 @@ function Skatistas() {
     <section className="my-8 rounded-md border border-border bg-card p-5">
       <h2 className="mb-4 text-2xl font-semibold">{mine ? "Seu perfil de skatista" : "Crie seu perfil de skatista"}</h2>
       {user ? <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-sm">Nome<Input required maxLength={60} value={form.name} onChange={e => setForm({ ...form, name: cleanText(e.target.value, 60) })} /></label>
+        <label className="grid gap-1 text-sm">Nome<Input required maxLength={100} value={form.name} onChange={e => setForm({ ...form, name: cleanText(e.target.value) })} /></label>
         <label className="grid gap-1 text-sm">Pista que frequenta<Input required maxLength={100} placeholder="Ex.: Pista do Ibirapuera" value={form.home_park} onChange={e => setForm({ ...form, home_park: cleanText(e.target.value, 100) })} /></label>
         <label className="grid gap-1 text-sm">Instagram<Input maxLength={30} placeholder="@seuusuario" value={form.instagram} onChange={e => setForm({ ...form, instagram: cleanInstagram(e.target.value) })} /></label>
-        <label className="grid gap-1 text-sm sm:col-span-2">Sobre você<Textarea maxLength={300} value={form.bio} onChange={e => setForm({ ...form, bio: cleanText(e.target.value, 300) })} /></label>
+        <label className="grid gap-1 text-sm sm:col-span-2">Sobre você<Textarea maxLength={100} value={form.bio} onChange={e => setForm({ ...form, bio: cleanText(e.target.value) })} /></label>
         <div className="flex gap-2 sm:col-span-2"><Button type="submit" disabled={busy}>{busy ? "Salvando…" : "Salvar perfil"}</Button>{mine && <Button asChild variant="outline"><Link to="/skatistas/$id" params={{ id: mine.id }}>Ver meu perfil</Link></Button>}</div>
       </form> : <Button asChild disabled={loading}><Link to="/entrar">Entrar para criar seu perfil</Link></Button>}
     </section>

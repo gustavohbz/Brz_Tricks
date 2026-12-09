@@ -17,6 +17,7 @@ import {
   type PlanDay,
 } from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
+import { MAX_TEXT_LENGTH, sanitizeTextInput, TEXT_INPUT_HELP } from "@/lib/text-input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const DAYS = [
@@ -113,17 +114,7 @@ function displayEntry(value: string) {
 }
 
 function cleanActivityName(value: string, trim = false) {
-  const normalized = value.normalize("NFKC").replace(/[^\p{L}\p{N} ]/gu, "");
-  let spaces = 0;
-  const sanitized = [...normalized]
-    .filter((character) => {
-      if (character !== " ") return true;
-      spaces += 1;
-      return spaces <= 2;
-    })
-    .slice(0, 60)
-    .join("");
-
+  const sanitized = sanitizeTextInput(value);
   return trim ? sanitized.trim() : sanitized;
 }
 export function Cronograma({
@@ -332,7 +323,9 @@ export function Cronograma({
               <input
                 id="busca-manobra"
                 value={query}
-                onChange={(event) => setQuery(event.target.value.slice(0, 60))}
+                maxLength={MAX_TEXT_LENGTH}
+                title={TEXT_INPUT_HELP}
+                onChange={(event) => setQuery(sanitizeTextInput(event.target.value))}
                 placeholder={isFlatTricks ? "Buscar manobra..." : "Buscar exercício..."}
                 className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
               />
@@ -385,7 +378,8 @@ export function Cronograma({
                 <input
                   id="atividade-personalizada"
                   value={activityName}
-                  maxLength={60}
+                  maxLength={MAX_TEXT_LENGTH}
+                  title={TEXT_INPUT_HELP}
                   onChange={(event) => setActivityName(cleanActivityName(event.target.value))}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
@@ -418,7 +412,8 @@ export function Cronograma({
                 <input
                   id="atividade-flat"
                   value={activityName}
-                  maxLength={60}
+                  maxLength={MAX_TEXT_LENGTH}
+                  title={TEXT_INPUT_HELP}
                   onChange={(event) => setActivityName(cleanActivityName(event.target.value))}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {

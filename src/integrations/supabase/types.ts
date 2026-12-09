@@ -321,6 +321,8 @@ export type Database = {
       }
       product_photo_attached: { Args: { _path: string }; Returns: boolean }
       soft_delete_product: { Args: { _id: string }; Returns: string }
+      valid_free_text_100: { Args: { value: string }; Returns: boolean }
+      valid_planner_text_100: { Args: { value: Json }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

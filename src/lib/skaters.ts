@@ -1,9 +1,12 @@
 // Skatistas: perfis públicos com pista que frequenta e Instagram.
 import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
+import { sanitizeTextInput, textInputSchema } from "./text-input";
 
 export type Skater = { id: string; user_id: string; name: string; bio: string; home_park: string; instagram: string };
 
-export const cleanText = (v: string, max: number) => v.replace(/[<>]/g, "").slice(0, max);
+export const cleanText = (v: string, max = 100) => sanitizeTextInput(v).slice(0, Math.min(max, 100));
+export const skaterInputSchema = z.object({ name: textInputSchema(2), bio: textInputSchema(), home_park: textInputSchema(2), instagram: z.string().regex(/^[A-Za-z0-9._]{0,30}$/) }).strict();
 export const cleanInstagram = (v: string) => v.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "").replace(/[^A-Za-z0-9._]/g, "").slice(0, 30);
 export const instagramUrl = (handle: string) => `https://instagram.com/${encodeURIComponent(handle)}`;
 
@@ -18,6 +21,7 @@ export async function getSkater(id: string): Promise<Skater | null> {
   return data;
 }
 export async function saveSkater(userId: string, v: { name: string; bio: string; home_park: string; instagram: string }) {
-  const { error } = await supabase.from("skaters").upsert({ user_id: userId, name: v.name.trim(), bio: v.bio.trim(), home_park: v.home_park.trim(), instagram: cleanInstagram(v.instagram) }, { onConflict: "user_id" });
+  const data = skaterInputSchema.parse(v);
+  const { error } = await supabase.from("skaters").upsert({ user_id: z.string().uuid().parse(userId), ...data }, { onConflict: "user_id" });
   if (error) throw error;
 }

@@ -1,4 +1,44 @@
+import { z } from "zod";
+import { sanitizeTextInput, textInputSchema } from "./text-input";
+
 export const PLAN_DAY_IDS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"] as const;
+export const ENTRY_PREFIX = "brz-planner-v1:";
+export const scheduledEntrySchema = z.object({
+  type: z.enum(["SLIDES", "GRINDS", "TRICKS", "FORTALECIMENTO"]),
+  category: z.enum(["bordas", "corrimaos", "manobras", "flat", "subindo", "descendo", "condicionamento", "alongamento"]),
+  name: textInputSchema(1),
+}).strict().refine(entry => {
+  const categories = { SLIDES: ["bordas", "corrimaos"], GRINDS: ["manobras"], TRICKS: ["flat", "subindo", "descendo"], FORTALECIMENTO: ["condicionamento", "alongamento"] };
+  return categories[entry.type].includes(entry.category);
+}, "Categoria inválida.");
+
+export const activityEntrySchema = z.string().max(500).transform((value, ctx) => {
+  try {
+    if (!value.startsWith(ENTRY_PREFIX)) return textInputSchema(1).parse(value);
+    const entry = scheduledEntrySchema.parse(JSON.parse(value.slice(ENTRY_PREFIX.length)));
+    return ENTRY_PREFIX + JSON.stringify(entry);
+  } catch {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Atividade inválida. Use até 100 letras, números, espaços e hífen." });
+    return z.NEVER;
+  }
+});
+
+export const planInputSchema = z.object({
+  seg: z.array(activityEntrySchema).max(30), ter: z.array(activityEntrySchema).max(30),
+  qua: z.array(activityEntrySchema).max(30), qui: z.array(activityEntrySchema).max(30),
+  sex: z.array(activityEntrySchema).max(30), sab: z.array(activityEntrySchema).max(30),
+  dom: z.array(activityEntrySchema).max(30), stretchingDefaultApplied: z.boolean(),
+}).strict();
+
+/** Repair legacy names without truncating the structured entry's metadata. */
+function normalizeActivity(value: string): string {
+  if (!value.startsWith(ENTRY_PREFIX)) return sanitizeTextInput(value).trim();
+  try {
+    const entry = JSON.parse(value.slice(ENTRY_PREFIX.length));
+    const parsed = scheduledEntrySchema.safeParse({ ...entry, name: sanitizeTextInput(entry?.name).trim() });
+    return parsed.success ? ENTRY_PREFIX + JSON.stringify(parsed.data) : "";
+  } catch { return ""; }
+}
 
 export type PlanDay = (typeof PLAN_DAY_IDS)[number];
 export type Plan = Record<PlanDay, string[]> & {
@@ -51,7 +91,7 @@ export function normalizePlan(value: unknown): Plan {
       return [
         day,
         Array.isArray(activities)
-          ? activities.filter((item): item is string => typeof item === "string")
+          ? activities.filter((item): item is string => typeof item === "string").map(normalizeActivity).filter(Boolean)
           : [],
       ];
     }),

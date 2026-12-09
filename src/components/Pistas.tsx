@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { MAX_TEXT_LENGTH, sanitizeTextInput, textInputSchema, TEXT_INPUT_HELP } from "@/lib/text-input";
 
 /* ---------- tipos ---------- */
 
@@ -148,13 +149,13 @@ function Comentarios({ pista }: { pista: Pista }) {
 
   /* Publica um novo comentário no banco */
   const enviar = async () => {
-    const value = texto.trim();
+    const validation = textInputSchema(1).safeParse(texto);
     // Sem conta não há como identificar o autor com segurança
     if (!user?.id) {
       toast.error("Entre com sua conta para comentar.");
       return;
     }
-    if (!value) return; // ignora texto vazio
+    if (!validation.success) { toast.error(TEXT_INPUT_HELP); return; }
     setSaving(true);
     const { error } = await supabase.from("pista_comentarios").insert({
       pista_id: pista.id,
@@ -162,7 +163,7 @@ function Comentarios({ pista }: { pista: Pista }) {
       autor_nome: displayName, // cópia do nome atual
       autor_avatar: avatarUrl || null,
       nota,
-      texto: value.slice(0, 1000), // limite de 1000 caracteres
+      texto: validation.data,
     });
     setSaving(false);
     if (error) {
@@ -211,7 +212,9 @@ function Comentarios({ pista }: { pista: Pista }) {
             <Estrelas nota={nota} onChange={setNota} />
             <textarea
               value={texto}
-              onChange={(e) => setTexto(e.target.value.slice(0, 1000))}
+              maxLength={MAX_TEXT_LENGTH}
+              title={TEXT_INPUT_HELP}
+              onChange={(e) => setTexto(sanitizeTextInput(e.target.value))}
               placeholder="Como é a pista? Piso, movimento, dicas..."
               rows={3}
               className="mt-2 w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-base outline-none focus:border-primary sm:text-sm"

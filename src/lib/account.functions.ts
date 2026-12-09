@@ -10,7 +10,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sanitizeSetup, type Setup } from "@/lib/setup";
-import { normalizePlan, PLAN_DAY_IDS, type Plan } from "@/lib/training-plan";
+import { normalizePlan, planInputSchema, type Plan } from "@/lib/training-plan";
+import { z } from "zod";
+import { textInputSchema } from "@/lib/text-input";
 
 /** Plano em JSON: listas por dia, mais metadado de inicialização do alongamento. */
 export type CloudPlan = Plan;
@@ -50,17 +52,7 @@ export const getMyAccount = createServerFn({ method: "GET" })
 
 export const saveMyPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { plan: CloudPlan }) => {
-    // Aceita somente os sete dias, até 30 atividades por dia.
-    const limpo = normalizePlan(input?.plan);
-    for (const dia of PLAN_DAY_IDS) {
-      limpo[dia] = limpo[dia]
-        .filter((item) => typeof item === "string")
-        .slice(0, 30)
-        .map((item) => item.slice(0, 80));
-    }
-    return { plan: limpo };
-  })
+  .inputValidator((input: unknown) => z.object({ plan: planInputSchema }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
@@ -79,7 +71,9 @@ export const saveMyPlan = createServerFn({ method: "POST" })
  */
 export const saveMySetup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { setup?: unknown }) => ({ setup: sanitizeSetup(input?.setup) }))
+  .inputValidator((input: unknown) => z.object({ setup: z.object({
+    truck: textInputSchema(), shape: textInputSchema(), wheel: textInputSchema(), bearing: textInputSchema(),
+  }).strict() }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 

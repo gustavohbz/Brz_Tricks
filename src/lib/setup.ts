@@ -1,3 +1,4 @@
+import { MAX_TEXT_LENGTH, sanitizeTextInput } from "./text-input";
 /* =========================================================
     setup — as medidas do skate que o usuário anota
     ---------------------------------------------------------
@@ -16,21 +17,15 @@ export const SETUP_KEY = "skate-do-zero:setup";
 export const emptySetup: Setup = { truck: "", shape: "", wheel: "", bearing: "" };
 
 /** Limite de caracteres por campo (o mesmo do formulário) */
-export const SETUP_FIELD_MAX = 60;
+export const SETUP_FIELD_MAX = MAX_TEXT_LENGTH;
 
 /**
  * Aceita caracteres úteis para medidas e especificações do skate:
- * letras, números, espaços, ponto, vírgula, aspas, hífen, barra e parênteses.
+ * letras, números, espaços e hífen.
  * Remove controles, marcação HTML e qualquer outro caractere.
  */
 export function sanitizeSetupValue(value: unknown): string {
-  if (typeof value !== "string") return "";
-  return Array.from(
-    value.normalize("NFC").replace(/[^\p{L}\p{N} .,'"/()-]/gu, ""),
-  )
-    .slice(0, SETUP_FIELD_MAX)
-    .join("")
-    .trim();
+  return sanitizeTextInput(value).trim();
 }
 
 /**

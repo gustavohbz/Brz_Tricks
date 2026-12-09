@@ -43,6 +43,20 @@
       "when": 1796260155367,
       "tag": "0005_harden_has_role_and_product_photo_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796823323052,
+      "tag": "0006_validate_free_text_except_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796823380516,
+      "tag": "0007_align_planner_entry_prefix",
+      "breakpoints": true
     }
   ]
 }

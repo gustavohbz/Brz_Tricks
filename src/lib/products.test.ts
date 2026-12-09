@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { activeProductPhotoUrl, emptyProductDraft, extractProductPhotoFile, productFieldsSchema, productInputSchema, parsePrice, sanitizeProductText, mayEditProduct, mayHardDeleteProduct, whatsappLink } from "./products";
-const input = { ...emptyProductDraft, name: "Shape 8,0", price: "150,90", pickup_location: "São Paulo, SP", whatsapp: "11987654321" };
+const input = { ...emptyProductDraft, name: "Shape 8-0", price: "150,90", pickup_location: "São Paulo - SP", whatsapp: "11987654321" };
 test("prices accept comma decimals without floating rounding", () => { assert.equal(parsePrice("1.250,90"), 125090); assert.equal(parsePrice("0,01"), 1); assert.throws(() => parsePrice("-10,00")); assert.throws(() => parsePrice("10,123")); });
 test("one photo required and maximum four", () => { const p = { ...input, id: "00000000-0000-4000-8000-000000000000" }; assert.equal(productInputSchema.safeParse({ ...p, photos: [] }).success, false); assert.equal(productInputSchema.safeParse({ ...p, photos: ["a"] }).success, true); assert.equal(productInputSchema.safeParse({ ...p, photos: ["a","b","c","d"] }).success, true); assert.equal(productInputSchema.safeParse({ ...p, photos: ["a","b","c","d","e"] }).success, false); });
 test("text rejects markup and invisible control input", () => { assert.equal(productFieldsSchema.safeParse({ ...input, name: "<script>" }).success, false); assert.equal(productFieldsSchema.safeParse({ ...input, description: "hello\u200b" }).success, false); assert.equal(sanitizeProductText("Shape<script>\u0000"), "Shapescript"); });
