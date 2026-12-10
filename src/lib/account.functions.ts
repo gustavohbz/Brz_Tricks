@@ -9,8 +9,8 @@
     ========================================================= */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { sanitizeSetup, type Setup } from "@/lib/setup";
-import { normalizePlan, planInputSchema, type Plan } from "@/lib/training-plan";
+import { readSavedSetup, type Setup } from "@/lib/setup";
+import { normalizePlan, planInputSchema, validatePlanChanges, type Plan } from "@/lib/training-plan";
 import { z } from "zod";
 import { textInputSchema } from "@/lib/text-input";
 
@@ -41,7 +41,7 @@ export const getMyAccount = createServerFn({ method: "GET" })
       planData: normalizePlan(profile?.plan),
       displayName: profile?.display_name ?? null,
       avatarUrl: profile?.avatar_url ?? null,
-      setup: sanitizeSetup({
+      setup: readSavedSetup({
         truck: profile?.truck,
         shape: profile?.shape,
         wheel: profile?.wheel,
@@ -56,9 +56,13 @@ export const saveMyPlan = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
+    const { data: previous, error: readError } = await supabase.from("profiles").select("plan").eq("id", userId).maybeSingle();
+    if (readError) throw readError;
+    const plan = validatePlanChanges(data.plan, previous?.plan);
+
     const { error } = await supabase
       .from("profiles")
-      .update({ plan: data.plan })
+      .update({ plan })
       .eq("id", userId);
 
     if (error) throw error;
@@ -72,10 +76,16 @@ export const saveMyPlan = createServerFn({ method: "POST" })
 export const saveMySetup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ setup: z.object({
-    truck: textInputSchema(), shape: textInputSchema(), wheel: textInputSchema(), bearing: textInputSchema(),
+    truck: z.string(), shape: z.string(), wheel: z.string(), bearing: z.string(),
   }).strict() }).strict().parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+
+    const { data: previous, error: readError } = await supabase.from("profiles").select("truck, shape, wheel, bearing").eq("id", userId).maybeSingle();
+    if (readError) throw readError;
+    for (const key of ["truck", "shape", "wheel", "bearing"] as const) {
+      if (data.setup[key] !== previous?.[key]) textInputSchema().parse(data.setup[key]);
+    }
 
     const { error } = await supabase
       .from("profiles")

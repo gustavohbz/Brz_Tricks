@@ -57,6 +57,13 @@
       "when": 1796823380516,
       "tag": "0007_align_planner_entry_prefix",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796907882990,
+      "tag": "0008_preserve_existing_training_texts",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { sanitizeTextInput, textInputSchema } from "./text-input";
+import { textInputSchema } from "./text-input";
 
 export const PLAN_DAY_IDS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"] as const;
 export const ENTRY_PREFIX = "brz-planner-v1:";
@@ -24,20 +24,22 @@ export const activityEntrySchema = z.string().max(500).transform((value, ctx) =>
 });
 
 export const planInputSchema = z.object({
-  seg: z.array(activityEntrySchema).max(30), ter: z.array(activityEntrySchema).max(30),
-  qua: z.array(activityEntrySchema).max(30), qui: z.array(activityEntrySchema).max(30),
-  sex: z.array(activityEntrySchema).max(30), sab: z.array(activityEntrySchema).max(30),
-  dom: z.array(activityEntrySchema).max(30), stretchingDefaultApplied: z.boolean(),
+  seg: z.array(z.string()), ter: z.array(z.string()),
+  qua: z.array(z.string()), qui: z.array(z.string()),
+  sex: z.array(z.string()), sab: z.array(z.string()),
+  dom: z.array(z.string()), stretchingDefaultApplied: z.boolean(),
 }).strict();
 
-/** Repair legacy names without truncating the structured entry's metadata. */
-function normalizeActivity(value: string): string {
-  if (!value.startsWith(ENTRY_PREFIX)) return sanitizeTextInput(value).trim();
-  try {
-    const entry = JSON.parse(value.slice(ENTRY_PREFIX.length));
-    const parsed = scheduledEntrySchema.safeParse({ ...entry, name: sanitizeTextInput(entry?.name).trim() });
-    return parsed.success ? ENTRY_PREFIX + JSON.stringify(parsed.data) : "";
-  } catch { return ""; }
+/** Grandfather only the caller's previously stored values, never client-provided history. */
+export function validatePlanChanges(value: unknown, previous: unknown): Plan {
+  const plan = planInputSchema.parse(value);
+  const old = normalizePlan(previous);
+  const existing = new Set(PLAN_DAY_IDS.flatMap(day => old[day]));
+  for (const day of PLAN_DAY_IDS) {
+    if (plan[day].length > Math.max(30, old[day].length)) throw new Error("Máximo de 30 atividades por dia.");
+    for (const entry of plan[day]) if (!existing.has(entry)) activityEntrySchema.parse(entry);
+  }
+  return plan;
 }
 
 export type PlanDay = (typeof PLAN_DAY_IDS)[number];
@@ -91,7 +93,7 @@ export function normalizePlan(value: unknown): Plan {
       return [
         day,
         Array.isArray(activities)
-          ? activities.filter((item): item is string => typeof item === "string").map(normalizeActivity).filter(Boolean)
+          ? activities.filter((item): item is string => typeof item === "string")
           : [],
       ];
     }),

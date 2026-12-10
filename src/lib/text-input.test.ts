@@ -2,9 +2,9 @@ import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { sanitizeTextInput, textInputSchema } from "./text-input";
 import { normalizeProfileName } from "./profile-name";
-import { sanitizeSetupValue } from "./setup";
+import { readSavedSetup, sanitizeSetupValue } from "./setup";
 import { productFieldsSchema, emptyProductDraft } from "./products";
-import { activityEntrySchema, emptyPlan, ENTRY_PREFIX, normalizePlan, planInputSchema } from "./training-plan";
+import { activityEntrySchema, emptyPlan, ENTRY_PREFIX, normalizePlan, validatePlanChanges } from "./training-plan";
 
 test("free text accepts letters, accents, numbers, spaces and hyphens", () => {
   const value = "São Paulo - 50-50 treino 123";
@@ -46,11 +46,24 @@ test("planner validates names without truncating its structured metadata", () =>
   const encoded = (name: string) => ENTRY_PREFIX + JSON.stringify({ type: "TRICKS", category: "flat", name });
   const value = encoded("a".repeat(100));
   const plan = { ...emptyPlan(), ter: [value] };
-  assert.equal(planInputSchema.parse(plan).ter[0], value);
+  assert.equal(validatePlanChanges(plan, emptyPlan()).ter[0], value);
   assert.equal(activityEntrySchema.safeParse(encoded("a".repeat(101))).success, false);
   assert.equal(activityEntrySchema.safeParse(encoded("50-50")).success, true);
   assert.equal(activityEntrySchema.safeParse(encoded("<Ollie>")).success, false);
   assert.equal(activityEntrySchema.safeParse("<Ollie>").success, false);
   assert.equal(activityEntrySchema.safeParse(ENTRY_PREFIX + "invalid JSON").success, false);
   assert.equal(normalizePlan(plan).ter[0], value);
+});
+test("legacy entries remain unchanged but cannot be submitted as new activities", () => {
+  const old = { ...emptyPlan(), ter: ["Ollie (Frontside)"] };
+  assert.equal(normalizePlan(old).ter[0], "Ollie (Frontside)");
+  assert.equal(validatePlanChanges(old, old).ter[0], "Ollie (Frontside)");
+  assert.throws(() => validatePlanChanges(old, emptyPlan()));
+  assert.equal(readSavedSetup({ shape: '8.0"' }).shape, '8.0"');
+});
+test("days cannot grow beyond 30, while existing overflowing days stay editable", () => {
+  const old = { ...emptyPlan(), ter: Array.from({ length: 31 }, (_, i) => `Treino-${i}`) };
+  assert.equal(validatePlanChanges(old, old).ter.length, 31);
+  assert.throws(() => validatePlanChanges(old, emptyPlan()));
+  assert.throws(() => validatePlanChanges({ ...old, ter: [...old.ter, "Extra"] }, old));
 });

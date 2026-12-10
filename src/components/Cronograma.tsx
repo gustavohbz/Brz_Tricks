@@ -132,6 +132,7 @@ export function Cronograma({
 } = {}) {
   const controlled = value !== undefined;
   const [localPlan, setLocalPlan] = useState<Plan>(emptyPlan);
+  const [storageReady, setStorageReady] = useState(false);
   const plan = controlled ? normalizePlan(value) : localPlan;
   const setPlan = (updater: (p: Plan) => Plan) => {
     if (controlled) onChange?.(updater(plan));
@@ -159,16 +160,17 @@ export function Cronograma({
     } catch {
       /* ignora dados corrompidos */
     }
+    setStorageReady(true);
   }, [controlled]);
 
   useEffect(() => {
-    if (controlled) return;
+    if (controlled || !storageReady) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(localPlan));
     } catch {
       /* storage indisponível */
     }
-  }, [controlled, localPlan]);
+  }, [controlled, localPlan, storageReady]);
 
   const tricks = useMemo(() => {
     const available =
@@ -188,6 +190,7 @@ export function Cronograma({
   }, [query, trainingType, selectedCategory.id]);
 
   const add = (name: string) => {
+    if (plan[day].length >= 30) return;
     const cleanName = cleanActivityName(name, true);
     if (!cleanName) return;
     const entry = encodeEntry({
@@ -345,7 +348,7 @@ export function Cronograma({
                       <button
                         type="button"
                         onClick={() => add(trick.name)}
-                        disabled={alreadyAdded}
+                        disabled={alreadyAdded || plan[day].length >= 30}
                         className="flex min-h-11 w-full min-w-0 items-center justify-between gap-3 rounded-md px-3 py-2 text-left hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
                       >
                         <span className="min-w-0">
@@ -393,7 +396,7 @@ export function Cronograma({
                 <Button
                   type="button"
                   onClick={() => add(activityName)}
-                  disabled={!activityName.trim()}
+                  disabled={!activityName.trim() || plan[day].length >= 30}
                   className="min-h-11 w-full shrink-0 sm:w-auto"
                 >
                   <Plus className="mr-2 size-4" />
@@ -427,7 +430,7 @@ export function Cronograma({
                 <Button
                   type="button"
                   onClick={() => add(activityName)}
-                  disabled={!activityName.trim()}
+                  disabled={!activityName.trim() || plan[day].length >= 30}
                   className="min-h-11 w-full shrink-0 sm:w-auto"
                 >
                   <Plus className="mr-2 size-4" />
@@ -436,6 +439,7 @@ export function Cronograma({
               </div>
             </div>
           )}
+          {plan[day].length >= 30 && <p role="status" className="mt-3 text-sm text-muted-foreground">Limite de 30 atividades neste dia. Remova uma para adicionar outra.</p>}
         </section>
 
         <section

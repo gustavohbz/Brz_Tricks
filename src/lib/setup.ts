@@ -43,3 +43,10 @@ export function sanitizeSetup(input: unknown): Setup {
     bearing: campo("bearing"),
   };
 }
+
+/** Preserve stored measurements while new input uses the stricter allowlist. */
+export function readSavedSetup(input: unknown): Setup {
+  const source = input && typeof input === "object" ? input as Record<string, unknown> : {};
+  const field = (key: keyof Setup): string => { const value = source[key]; return typeof value === "string" ? value : ""; };
+  return { truck: field("truck"), shape: field("shape"), wheel: field("wheel"), bearing: field("bearing") };
+}

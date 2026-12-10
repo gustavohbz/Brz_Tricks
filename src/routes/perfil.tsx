@@ -15,7 +15,7 @@ import { useAuth } from "@/lib/use-auth";
 import { useLocalUser } from "@/lib/local-user";
 import { normalizeProfileName, sanitizeProfileName } from "@/lib/profile-name";
 import { getMyAccount, saveMySetup } from "@/lib/account.functions";
-import { emptySetup, sanitizeSetup, sanitizeSetupValue, SETUP_KEY, type Setup } from "@/lib/setup";
+import { emptySetup, readSavedSetup, sanitizeSetupValue, SETUP_KEY, type Setup } from "@/lib/setup";
 import { Button } from "@/components/ui/button";
 
 /* Reativar após a revisão da área de Perfil. */
@@ -119,7 +119,7 @@ function PerfilPage() {
     let localSetup = emptySetup;
     try {
       const rawSetup = localStorage.getItem(SETUP_KEY);
-      if (rawSetup) localSetup = sanitizeSetup(JSON.parse(rawSetup));
+      if (rawSetup) localSetup = readSavedSetup(JSON.parse(rawSetup));
     } catch {
       /* JSON corrompido: mantém os valores vazios */
     }
