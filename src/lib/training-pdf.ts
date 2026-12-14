@@ -5,6 +5,7 @@ type Row = { text: string; kind: "day" | "name" | "context" | "rest"; y: number 
 const WIDTH = 595;
 const HEIGHT = 842;
 const MARGIN = 42;
+const FILENAME = "cronograma-brauza.pdf";
 
 /** Split even unbroken names, keeping every character within the paper margins. */
 export function wrapPdfText(text: string, measure: (text: string) => number, width: number): string[] {
@@ -94,9 +95,29 @@ export async function createTrainingPdf(days: PdfDay[]): Promise<Blob> {
   return new Blob([new Uint8Array(bytes).buffer], { type: "application/pdf" });
 }
 
+/** Opens the finished week in a new browser tab so it can be read before saving. */
+export async function previewTrainingPdf(blob: Blob): Promise<void> {
+  const file = new File([blob], FILENAME, { type: blob.type });
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "Cronograma de treinos" });
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const tab = window.open(url, "_blank");
+  if (!tab) {
+    URL.revokeObjectURL(url);
+    await deliverTrainingPdf(blob);
+    return;
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 300_000);
+}
+
 export async function deliverTrainingPdf(blob: Blob): Promise<void> {
-  const filename = "cronograma-brauza.pdf";
-  const file = new File([blob], filename, { type: blob.type });
+  const file = new File([blob], FILENAME, { type: blob.type });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: "Cronograma de treinos" }); return; }
     catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; }
@@ -104,7 +125,7 @@ export async function deliverTrainingPdf(blob: Blob): Promise<void> {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = filename;
+  anchor.download = FILENAME;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();

@@ -5,9 +5,9 @@
    O formato salvo continua compatível com o plano local e na nuvem.
    ========================================================= */
 import { useEffect, useMemo, useState } from "react";
-import { Download, Plus, Trash2, X } from "lucide-react";
+import { Eye, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import type { deliverTrainingPdf } from "@/lib/training-pdf";
+import type { previewTrainingPdf } from "@/lib/training-pdf";
 import { sections } from "@/data/tricks";
 import {
   emptyPlan,
@@ -216,7 +216,7 @@ export function Cronograma({
 
   const total = PLAN_DAY_IDS.reduce((count, currentDay) => count + plan[currentDay].length, 0);
 
-  const [pdfExport, setPdfExport] = useState<{ source: string; blob: Blob; deliver: typeof deliverTrainingPdf } | null>(null);
+  const [pdfExport, setPdfExport] = useState<{ source: string; blob: Blob; preview: typeof previewTrainingPdf } | null>(null);
   const [pdfError, setPdfError] = useState(false);
   const [pdfRetry, setPdfRetry] = useState(0);
   const pdfSource = JSON.stringify(plan);
@@ -224,12 +224,12 @@ export function Cronograma({
     let cancelled = false;
     setPdfError(false);
     const snapshot = JSON.parse(pdfSource) as Plan;
-    void import("@/lib/training-pdf").then(async ({ createTrainingPdf, deliverTrainingPdf }) => {
+    void import("@/lib/training-pdf").then(async ({ createTrainingPdf, previewTrainingPdf }) => {
       const blob = await createTrainingPdf(DAYS.map(day => ({
         label: day.label,
         activities: snapshot[day.id].map(displayEntry),
       })));
-      if (!cancelled) setPdfExport({ source: pdfSource, blob, deliver: deliverTrainingPdf });
+      if (!cancelled) setPdfExport({ source: pdfSource, blob, preview: previewTrainingPdf });
     }).catch(() => { if (!cancelled) setPdfError(true); });
     return () => { cancelled = true; };
   }, [pdfSource, pdfRetry]);
@@ -533,15 +533,15 @@ export function Cronograma({
           onClick={() => {
             if (pdfError) { setPdfRetry(value => value + 1); return; }
             if (pdfExport?.source === pdfSource) {
-              void pdfExport.deliver(pdfExport.blob).catch(() => toast.error("Não foi possível baixar o PDF. Tente novamente."));
+              void pdfExport.preview(pdfExport.blob).catch(() => toast.error("Não foi possível abrir a prévia. Tente novamente."));
             }
           }}
         >
-          <Download className="mr-2 size-4" aria-hidden="true" />
-          {pdfError ? "Tentar gerar PDF novamente" : "Exportar em PDF"}
+          <Eye className="mr-2 size-4" aria-hidden="true" />
+          {pdfError ? "Tentar gerar PDF novamente" : "Ver prévia em PDF"}
         </Button>
         <p className="text-xs text-muted-foreground" role="status">
-          {pdfError ? "Não foi possível preparar o PDF." : pdfExport?.source !== pdfSource ? "Preparando PDF..." : "Baixe sua semana completa para visualizar ou compartilhar."}
+          {pdfError ? "Não foi possível preparar o PDF." : pdfExport?.source !== pdfSource ? "Preparando PDF..." : "Abre sua semana em uma nova aba; lá você baixa o arquivo."}
         </p>
       </div>
     </div>

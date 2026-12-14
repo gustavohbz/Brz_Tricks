@@ -24,4 +24,4 @@
 - Prebundle shared Radix UI and OAuth dependencies in Vite's initial optimization pass to prevent late discovery from mixing React runtime generations in an open preview; preserve the config package's built-in React deduplication.
 
 - Free-text fields share `text-input.ts` sanitization and Zod validation; enforce the same allowlist on Cloud writes, preserve structured planner metadata, and leave feedback and format-specific fields independent.
-- Schedule PDFs are generated from the current seven-day plan in a dynamically loaded browser module; pre-generate before the download click to preserve mobile user activation and paginate activities without clipping.
+- Schedule PDFs are generated from the current seven-day plan in a dynamically loaded browser module; pre-generate before the click to preserve mobile user activation, open the finished file in a new browser tab for review before saving, and paginate activities without clipping.
