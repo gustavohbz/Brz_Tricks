@@ -1,4 +1,5 @@
 # Requested changes
+- [x] Adicionar exportação PDF no final do cronograma; download confirmado no computador/celular, PDF curto e 210 atividades em 30 páginas inspecionados sem cortes, 43 testes passaram.
 - [x] Validar textos livres com até 100 letras, números, espaços e hífen no cronograma e demais formulários, também ao salvar; 40 testes passaram, validação Cloud confirmada e cronograma verificado no computador/celular com recarga. Formulários ocultos foram testados por suas regras, sem reativação.
 - [x] Preservar o campo de feedback e sua validação existente, sem alterações.
 - [x] Make the home background logo deployment-independent with `/icon-512.png`; preview loads it without errors and Vercel already serves that public image successfully.

@@ -5,7 +5,9 @@
    O formato salvo continua compatível com o plano local e na nuvem.
    ========================================================= */
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Download, Plus, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+import type { deliverTrainingPdf } from "@/lib/training-pdf";
 import { sections } from "@/data/tricks";
 import {
   emptyPlan,
@@ -213,6 +215,24 @@ export function Cronograma({
     }));
 
   const total = PLAN_DAY_IDS.reduce((count, currentDay) => count + plan[currentDay].length, 0);
+
+  const [pdfExport, setPdfExport] = useState<{ source: string; blob: Blob; deliver: typeof deliverTrainingPdf } | null>(null);
+  const [pdfError, setPdfError] = useState(false);
+  const [pdfRetry, setPdfRetry] = useState(0);
+  const pdfSource = JSON.stringify(plan);
+  useEffect(() => {
+    let cancelled = false;
+    setPdfError(false);
+    const snapshot = JSON.parse(pdfSource) as Plan;
+    void import("@/lib/training-pdf").then(async ({ createTrainingPdf, deliverTrainingPdf }) => {
+      const blob = await createTrainingPdf(DAYS.map(day => ({
+        label: day.label,
+        activities: snapshot[day.id].map(displayEntry),
+      })));
+      if (!cancelled) setPdfExport({ source: pdfSource, blob, deliver: deliverTrainingPdf });
+    }).catch(() => { if (!cancelled) setPdfError(true); });
+    return () => { cancelled = true; };
+  }, [pdfSource, pdfRetry]);
 
   return (
     <div className="mx-auto max-w-5xl px-2 sm:px-0">
@@ -504,6 +524,25 @@ export function Cronograma({
             Limpar cronograma
           </Button>
         </section>
+      </div>
+      <div className="mt-6 flex flex-col items-start gap-2 border-t border-border pt-5 sm:items-end">
+        <Button
+          type="button"
+          className="min-h-11 w-full shadow-sm sm:w-auto"
+          disabled={!pdfError && pdfExport?.source !== pdfSource}
+          onClick={() => {
+            if (pdfError) { setPdfRetry(value => value + 1); return; }
+            if (pdfExport?.source === pdfSource) {
+              void pdfExport.deliver(pdfExport.blob).catch(() => toast.error("Não foi possível baixar o PDF. Tente novamente."));
+            }
+          }}
+        >
+          <Download className="mr-2 size-4" aria-hidden="true" />
+          {pdfError ? "Tentar gerar PDF novamente" : "Exportar em PDF"}
+        </Button>
+        <p className="text-xs text-muted-foreground" role="status">
+          {pdfError ? "Não foi possível preparar o PDF." : pdfExport?.source !== pdfSource ? "Preparando PDF..." : "Baixe sua semana completa para visualizar ou compartilhar."}
+        </p>
       </div>
     </div>
   );
