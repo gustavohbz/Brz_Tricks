@@ -33,7 +33,7 @@ export function TrickCategoryTabs({
   return (
     <Tabs value={activeSection} onValueChange={setActiveSection}>
       <div id="trilha" className="scroll-mt-14 pt-2">
-          <p className="text-display text-sm text-accent">Trilha iniciante</p>
+          <p className="text-display text-sm text-accent">MANUAL DE MANOBRAS</p>
           <h4 className="text-display mt-2 text-3xl sm:text-4xl">
             Escolha por onde começar
           </h4>

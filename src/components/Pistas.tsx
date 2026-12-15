@@ -331,7 +331,7 @@ export function Pistas() {
           <p className="text-display text-sm text-accent">Onde andar</p>
           <h2 id="pistas-title" className="text-display mt-2 break-words text-4xl sm:text-5xl">Pistas</h2>
           <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-            Tamanho, piso, nível e localização. Clique numa pista para ver os detalhes cadastrados.
+            Tamanho, piso, nível e localização. Clique numa pista para ver os detalhes cadastrados. Em breve mais pistas !
           </p>
         </div>
         <Button

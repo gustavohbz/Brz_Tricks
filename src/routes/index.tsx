@@ -372,9 +372,7 @@ function Index() {
           <span className="text-primary">Skate Co.</span>
         </h1>
         <p className="relative mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-          Aprenda skate no seu ritmo: explore fundamentos e manobras passo a passo,
-          organize seus treinos, encontre pistas e confira vídeos
-          para evoluir com mais confiança.
+          Aprenda skate no seu ritmo: explore fundamentos e manobras passo a passo, organize seus treinos, encontre pistas e viva o skate de uma forma diferente !
         </p>
 
         <div className="relative mt-10 flex flex-col items-center gap-3">
@@ -383,7 +381,7 @@ function Index() {
             onClick={() => go("secao-fundamentos")}
             className="text-display ring-glow h-14 px-10 text-lg"
           >
-            Confira
+            CONFIRA
           </Button>
         </div>
 
@@ -403,12 +401,12 @@ function Index() {
             className="scroll-mt-14 border-t border-border px-4 py-16 sm:px-6 sm:py-20"
           >
             <div className="mx-auto max-w-5xl">
-              <p className="text-display text-sm text-accent">Aprenda no seu ritmo</p>
+              <p className="text-display text-sm text-accent">EXPLORE NO SEU RITMO</p>
               <h2 id="tricks-fundamentos-title" className="text-display mt-2 text-4xl sm:text-5xl">
                 Tricks e fundamentos
               </h2>
               <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                Comece pelos fundamentos e avance pela trilha de manobras para iniciantes.
+                Comece pelos fundamentos e avance pela trilha de manobras, não há certo nem errado, apenas comece !
               </p>
 
               <div className="mt-8 space-y-4">
@@ -568,7 +566,7 @@ function Index() {
                     rel="noopener noreferrer"
                     className="text-muted-foreground transition-colors hover:text-primary"
                   >
-                    Instagram: @gustavohsbb
+                    Instagram: @brauzaskt
                   </a>
                   <a
                     href="mailto:gustavosantosgmn@gmail.com"

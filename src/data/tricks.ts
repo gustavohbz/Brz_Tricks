@@ -39,7 +39,7 @@ export type Section = {
 export const sections: Section[] = [
   {
     id: "ollies",
-    title: "Ollies",
+    title: "OLLIES E VARIAÇÕES",
     tagline: "A base de tudo. Aprenda a tirar o skate do chão.",
     tricks: [
       {
@@ -105,7 +105,7 @@ export const sections: Section[] = [
   },
   {
     id: "variais",
-    title: "Variais",
+    title: "POP SHUVITS E SHUVITS (VARIAIS)",
     tagline: "Giros do shape sem flip. Controle e leitura de corpo.",
     tricks: [
       {
@@ -168,7 +168,7 @@ export const sections: Section[] = [
   },
   {
     id: "flips",
-    title: "Flips",
+    title: "FLIPS E VARIAÇÕES",
     tagline: "O shape gira no próprio eixo. Aqui começa a mágica.",
     tricks: [
       {
