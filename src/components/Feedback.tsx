@@ -99,17 +99,8 @@ export function Feedback() {
   return (
     <section
       id="feedback"
-      aria-labelledby="feedback-title"
       className="mx-auto max-w-xl text-left normal-case tracking-normal"
     >
-      <h2 id="feedback-title" className="text-display text-2xl">
-        Ajude a melhorar
-      </h2>
-      <p id="feedback-help" className="mt-2 text-sm text-muted-foreground">
-        Tem uma sugestão? Conte para a gente. Não precisa entrar na sua conta. Limite de 3
-        feedbacks por sessão.
-      </p>
-
       <form onSubmit={submitFeedback} className="mt-4">
         <label htmlFor="feedback-message" className="text-sm font-medium">
           Seu feedback
@@ -135,7 +126,7 @@ export function Feedback() {
           required
           disabled={limitReached}
           aria-invalid={invalidInput}
-          aria-describedby="feedback-help feedback-count feedback-status"
+          aria-describedby="feedback-count feedback-status"
           placeholder={
             limitReached
               ? "Limite de 3 feedbacks atingido nesta sessão"
