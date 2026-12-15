@@ -367,9 +367,9 @@ function Index() {
         />
         <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:repeating-linear-gradient(90deg,transparent_0_38px,currentColor_38px_39px)]" />
         <h1 className="text-display relative mt-4 text-5xl leading-[0.95] sm:text-8xl md:text-9xl">
-          Brauza
+          BRZ
           <br />
-          <span className="text-primary">Skate Co.</span>
+          <span className="text-primary">TRICKS</span>
         </h1>
         <p className="relative mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
           Aprenda skate no seu ritmo: explore fundamentos e manobras passo a passo, organize seus treinos, encontre pistas e viva o skate de uma forma diferente !

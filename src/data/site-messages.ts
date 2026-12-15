@@ -1,7 +1,7 @@
 // Replace this campaign with the advertiser's real destination when supplied.
 export const advertisingBanner = {
   href: "/treinos",
-  label: "Destaque · Brauza Skate Co.",
+  label: "DESTAQUE · BRZ TRICKS.",
   title: "Seu próximo passo começa no skate.",
   action: "Montar meu cronograma",
 };
