@@ -25,3 +25,4 @@
 
 - Free-text fields share `text-input.ts` sanitization and Zod validation; enforce the same allowlist on Cloud writes, preserve structured planner metadata, and leave feedback and format-specific fields independent.
 - Schedule PDFs are generated from the current seven-day plan in a dynamically loaded browser module; pre-generate before the click to preserve mobile user activation, open the finished file in a new browser tab for review before saving, and paginate activities without clipping.
+- Unrecoverable DOM-desync errors (`removeChild`/`insertBefore`) reload the page once through `src/lib/dom-desync.ts` instead of leaving a blank screen; the once-only guard lives in session storage so a repeated failure falls back to the visible warning.

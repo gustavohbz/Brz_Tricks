@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { clearDomDesyncReloadFlag, reloadOnceForDomDesync } from "../lib/dom-desync";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -42,6 +43,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    /* O React não consegue consertar um DOM que algo fora dele bagunçou: recarrega uma vez. */
+    reloadOnceForDomDesync(error);
   }, [error]);
 
   return (
@@ -128,6 +131,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  /* Página saudável por alguns segundos: libera um novo recarregamento automático se repetir. */
+  useEffect(() => {
+    const timer = setTimeout(clearDomDesyncReloadFlag, 5000);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
