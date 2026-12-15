@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { AnimatedCollapse } from "@/components/AnimatedCollapse";
 
 const fundamentals = [
   {
@@ -81,7 +82,7 @@ export function Fundamentos({ onGoToManobras }: { onGoToManobras?: () => void })
           />
         </button>
 
-        <div id="fundamentos-content" hidden={!expanded} className="mt-6">
+        <AnimatedCollapse id="fundamentos-content" open={expanded} spaced>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
               Antes das manobras, construa confiança no skate. Vá no seu ritmo, pratique
               em um lugar seguro e volte a estes passos sempre que precisar.
@@ -94,6 +95,7 @@ export function Fundamentos({ onGoToManobras }: { onGoToManobras?: () => void })
               {fundamentals.map((item) => (
                 <article
                   key={item.title}
+                  data-reveal=""
                   className="group min-w-0 rounded-lg border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary motion-reduce:transition-none"
                 >
                   <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
@@ -147,7 +149,7 @@ export function Fundamentos({ onGoToManobras }: { onGoToManobras?: () => void })
                 <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
               </a>
             )}
-        </div>
+        </AnimatedCollapse>
     </div>
   );
 }

@@ -27,6 +27,8 @@ import { TrickCategoryTabs } from "@/components/TrickCategoryTabs";
 import { Dicas } from "@/components/Dicas"; // seção de curiosidades e dicas
 import { AdvertisingBanner } from "@/components/AdvertisingBanner";
 import { Fundamentos } from "@/components/Fundamentos";
+import { AnimatedCollapse } from "@/components/AnimatedCollapse";
+import { useScrollReveal } from "@/components/use-scroll-reveal";
 import { Feedback } from "@/components/Feedback";
 import { Pistas } from "@/components/Pistas"; // seção de pistas de skate (mapa + comentários)
 import { VideosRecomendados } from "@/components/VideosRecomendados"; // seção de vídeos recomendados
@@ -350,9 +352,10 @@ function Index() {
 
 
   const [manobrasAbertas, setManobrasAbertas] = useState(false);
+  const revealRef = useScrollReveal();
 
   return (
-    <main className="min-h-screen bg-background pt-14 font-sans text-foreground">
+    <main ref={revealRef} className="min-h-screen bg-background pt-14 font-sans text-foreground">
       <AdvertisingBanner />
       {/* =====================================================
           SEÇÃO 1 — WELCOME
@@ -400,7 +403,7 @@ function Index() {
             aria-labelledby="tricks-fundamentos-title"
             className="scroll-mt-14 border-t border-border px-4 py-16 sm:px-6 sm:py-20"
           >
-            <div className="mx-auto max-w-5xl">
+            <div data-reveal="" className="mx-auto max-w-5xl">
               <p className="text-display text-sm text-accent">EXPLORE NO SEU RITMO</p>
               <h2 id="tricks-fundamentos-title" className="text-display mt-2 text-4xl sm:text-5xl">
                 Tricks e fundamentos
@@ -448,7 +451,7 @@ function Index() {
                     />
                   </button>
 
-                  <div id="manobras-content" hidden={!manobrasAbertas} className="mt-6">
+                  <AnimatedCollapse id="manobras-content" open={manobrasAbertas} spaced>
                     <TrickCategoryTabs
                       onNavigate={go}
                       renderTrick={(t, i) => (
@@ -473,7 +476,7 @@ function Index() {
                         </HoverCard>
                       )}
                     />
-                  </div>
+                  </AnimatedCollapse>
                 </div>
               </div>
             </div>
@@ -485,7 +488,7 @@ function Index() {
               ================================================= */}
           <section id="cronograma" className="border-t border-border px-4 py-16 sm:px-6 sm:py-24">
             {/* Chamada para a área de treinos (cronograma salvo na conta) */}
-            <div className="mx-auto max-w-2xl text-center">
+            <div data-reveal="" className="mx-auto max-w-2xl text-center">
               <p className="text-display text-xs tracking-widest text-primary">
                 Seu treino
               </p>
@@ -506,7 +509,7 @@ function Index() {
           {/* =================================================
               SEÇÃO 6 — PISTAS DE SKATE (mapa + comentários)
               ================================================= */}
-          <section id="pistas" className="border-t border-border px-4 py-16 sm:px-6 sm:py-24">
+          <section id="pistas" data-reveal="" className="border-t border-border px-4 py-16 sm:px-6 sm:py-24">
             <Pistas />
           </section>
 
@@ -520,7 +523,7 @@ function Index() {
           {/* =================================================
               SEÇÃO 8 — VÍDEOS RECOMENDADOS (prévia + player)
               ================================================= */}
-          <section id="videos" className="border-t border-border px-4 py-16 sm:px-6 sm:py-24">
+          <section id="videos" data-reveal="" className="border-t border-border px-4 py-16 sm:px-6 sm:py-24">
             <VideosRecomendados />
           </section>
 
@@ -529,6 +532,7 @@ function Index() {
 
           <section
             aria-labelledby="feedback-cta-title"
+            data-reveal=""
             className="border-t border-border px-4 py-14 sm:px-6 sm:py-16"
           >
             <div className="mx-auto max-w-2xl text-center">

@@ -1,4 +1,5 @@
 # Requested changes
+- [ ] Adicionar e verificar entradas suaves ao rolar e transições ao abrir/fechar fundamentos, manobras e pistas.
 - [ ] Abrir o cronograma em PDF em uma nova aba para visualizar antes de baixar; botão "Ver prévia em PDF" no final do cronograma.
 - [x] Adicionar exportação PDF no final do cronograma; download confirmado no computador/celular, PDF curto e 210 atividades em 30 páginas inspecionados sem cortes, 43 testes passaram.
 - [x] Validar textos livres com até 100 letras, números, espaços e hífen no cronograma e demais formulários, também ao salvar; 40 testes passaram, validação Cloud confirmada e cronograma verificado no computador/celular com recarga. Formulários ocultos foram testados por suas regras, sem reativação.

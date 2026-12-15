@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MapPin, Ruler, Star, Loader2, MessageSquare, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AnimatedCollapse } from "@/components/AnimatedCollapse";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/use-auth";
@@ -349,7 +350,7 @@ export function Pistas() {
         </Button>
       </div>
 
-      <div id="pistas-content" role="region" aria-labelledby="pistas-title" hidden={!expandida}>
+      <AnimatedCollapse id="pistas-content" labelledBy="pistas-title" open={expandida}>
       {/* ---------- filtro por nível ---------- */}
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <span className="text-display text-xs text-muted-foreground">Nível:</span>
@@ -508,7 +509,7 @@ export function Pistas() {
           )}
         </DialogContent>
       </Dialog>
-      </div>
+      </AnimatedCollapse>
     </div>
   );
 }

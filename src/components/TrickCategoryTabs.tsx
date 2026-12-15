@@ -8,6 +8,7 @@ import {
 } from "@/data/tricks";
 import { filterTricksByCategory } from "@/data/trick-categories";
 import { Button } from "@/components/ui/button";
+import { AnimatedCollapse } from "@/components/AnimatedCollapse";
 import {
   Tabs,
   TabsContent,
@@ -127,9 +128,9 @@ export function TrickCategoryTabs({
                   </div>
                 )}
 
-                <div
-                  id={section.id === "ollies" ? "ollies-content" : undefined}
-                  hidden={section.id === "ollies" && olliesCollapsed}
+                <AnimatedCollapse
+                  {...(section.id === "ollies" ? { id: "ollies-content" } : {})}
+                  open={section.id !== "ollies" || !olliesCollapsed}
                 >
                   <div className="mt-6 flex flex-wrap items-center gap-2">
                     <span className="text-display text-xs text-muted-foreground">
@@ -184,7 +185,7 @@ export function TrickCategoryTabs({
                       </Button>
                     </div>
                   )}
-                </div>
+                </AnimatedCollapse>
             </div>
           </TabsContent>
         );
