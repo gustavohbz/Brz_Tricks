@@ -542,12 +542,9 @@ function Index() {
                 Tem uma ideia, encontrou um problema ou sente falta de algo? Seu feedback ajuda
                 a construir uma plataforma cada vez melhor para a comunidade do skate.
               </p>
-              <a
-                href="#feedback"
-                className="text-display mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 py-3 text-sm text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                Enviar meu feedback
-              </a>
+            </div>
+            <div className="mx-auto mt-8 max-w-xl">
+              <Feedback />
             </div>
           </section>
 
@@ -590,9 +587,6 @@ function Index() {
                   <li><Link className="text-muted-foreground transition-colors hover:text-primary" to="/treinos">Meus treinos</Link></li>
                 </ul>
               </nav>
-            </div>
-            <div className="mx-auto mt-10 max-w-6xl border-t border-border pt-6">
-              <Feedback />
             </div>
           </footer>
         </>
