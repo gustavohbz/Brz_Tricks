@@ -32,8 +32,15 @@ export const trainingGroupSchema = z.object({
     .regex(/^[^\p{Cc}<>]+$/u, "O nome não pode conter caracteres de controle ou marcação HTML."),
   tricks: z.array(textInputSchema(1)).min(1).max(MAX_GROUP_TRICKS),
 }).strict().superRefine((group, ctx) => {
-  if (new Set(group.tricks).size !== group.tricks.length) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "O grupo não pode conter manobras duplicadas.", path: ["tricks"] });
+  const normalizedTricks = group.tricks.map(trick =>
+    trick.normalize("NFC").trim().toLocaleLowerCase("pt-BR"),
+  );
+  if (new Set(normalizedTricks).size !== normalizedTricks.length) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "O grupo não pode conter manobras duplicadas.",
+      path: ["tricks"],
+    });
   }
 });
 export const trainingGroupsSchema = z.array(trainingGroupSchema).max(MAX_TRAINING_GROUPS)
