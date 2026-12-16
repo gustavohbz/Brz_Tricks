@@ -5,7 +5,7 @@
    O formato salvo continua compatível com o plano local e na nuvem.
    ========================================================= */
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Eye, Plus, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, FolderPlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { previewTrainingPdf } from "@/lib/training-pdf";
 import { sections } from "@/data/tricks";
@@ -15,12 +15,17 @@ import {
   PLAN_DAY_IDS,
   PREPARATION_ACTIVITIES,
   STRENGTHENING_ACTIVITIES,
+  GROUP_ENTRY_PREFIX,
+  MAX_TRAINING_GROUPS,
+  MAX_GROUP_TRICKS,
   type Plan,
   type PlanDay,
+  type TrainingGroup,
 } from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
 import { MAX_TEXT_LENGTH, sanitizeTextInput, TEXT_INPUT_HELP } from "@/lib/text-input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const DAYS = [
   { id: "seg", label: "Segunda" },
@@ -96,7 +101,26 @@ function decodeEntry(value: string): ScheduledEntry | null {
   }
 }
 
-function displayEntry(value: string) {
+function encodeGroupEntry(groupId: string) {
+  return GROUP_ENTRY_PREFIX + JSON.stringify({ groupId });
+}
+
+function decodeGroupEntry(value: string): string | null {
+  if (!value.startsWith(GROUP_ENTRY_PREFIX)) return null;
+  try {
+    const parsed = JSON.parse(value.slice(GROUP_ENTRY_PREFIX.length)) as { groupId?: unknown };
+    return typeof parsed.groupId === "string" ? parsed.groupId : null;
+  } catch {
+    return null;
+  }
+}
+
+function displayEntry(value: string, groups: TrainingGroup[] = []) {
+  const groupId = decodeGroupEntry(value);
+  if (groupId) {
+    const group = groups.find(item => item.id === groupId);
+    return { name: group?.name ?? "Grupo indisponível", context: group ? `Grupo · ${group.tricks.length} manobras` : "Grupo não encontrado" };
+  }
   const entry = decodeEntry(value);
   if (!entry) {
     const legacyStrength = STRENGTHENING_ACTIVITIES.find((item) => item.name === value);
