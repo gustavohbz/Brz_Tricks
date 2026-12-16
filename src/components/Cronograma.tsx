@@ -5,7 +5,7 @@
    O formato salvo continua compatível com o plano local e na nuvem.
    ========================================================= */
 import { useEffect, useMemo, useState } from "react";
-import { Eye, Plus, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { previewTrainingPdf } from "@/lib/training-pdf";
 import { sections } from "@/data/tricks";
@@ -146,6 +146,14 @@ export function Cronograma({
   const [category, setCategory] = useState("flat");
   const [query, setQuery] = useState("");
   const [activityName, setActivityName] = useState("");
+  const selectedDay = DAYS.find((currentDay) => currentDay.id === day) ?? DAYS[0];
+  const selectedDayIndex = DAYS.findIndex((currentDay) => currentDay.id === day);
+  const selectedDayActivities = plan[day] ?? [];
+
+  const changeDay = (direction: -1 | 1) => {
+    const nextIndex = (selectedDayIndex + direction + DAYS.length) % DAYS.length;
+    setDay(DAYS[nextIndex].id);
+  };
 
   const categories = CATEGORIES[trainingType];
   const fallbackCategory = categories[0] ?? { id: "flat", label: "Flat" };
@@ -240,25 +248,35 @@ export function Cronograma({
       <h2 className="text-display mt-2 text-4xl sm:text-5xl">{title}</h2>
       <p className="mt-3 max-w-xl text-sm text-muted-foreground">{description}</p>
 
-      <div className="mt-8 flex flex-wrap gap-2" aria-label="Dia do treino">
-        {DAYS.map((currentDay) => (
-          <button
-            key={currentDay.id}
-            type="button"
-            onClick={() => setDay(currentDay.id)}
-            aria-pressed={day === currentDay.id}
-            className={`text-display min-h-11 rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              day === currentDay.id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card text-muted-foreground hover:border-primary"
-            }`}
-          >
-            {currentDay.label}
-            {(plan[currentDay.id]?.length ?? 0) > 0 && (
-              <span className="ml-2 text-xs opacity-70">{plan[currentDay.id]?.length}</span>
-            )}
-          </button>
-        ))}
+      <div className="mt-8 flex items-center justify-center gap-3" aria-label="Navegação dos dias do treino">
+        <button
+          type="button"
+          onClick={() => changeDay(-1)}
+          aria-label="Ver dia anterior"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <ChevronLeft className="size-5" aria-hidden="true" />
+        </button>
+
+        <div
+          className="flex min-h-[5.5rem] min-w-0 w-56 flex-col items-center justify-center rounded-xl border border-primary/50 bg-card px-5 py-3 text-center shadow-sm"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <span className="text-display text-lg">{selectedDay.label}</span>
+          <span className="mt-1 text-xs text-muted-foreground">
+            {selectedDayActivities.length} {selectedDayActivities.length === 1 ? "atividade" : "atividades"}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => changeDay(1)}
+          aria-label="Ver próximo dia"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <ChevronRight className="size-5" aria-hidden="true" />
+        </button>
       </div>
 
       <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[1fr_1.2fr]">
@@ -467,51 +485,48 @@ export function Cronograma({
           className="min-w-0 rounded-lg border border-border bg-card p-5"
         >
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <h3 id="weekly-plan-title" className="text-display text-xs text-primary">Sua semana</h3>
-            <span aria-live="polite" aria-atomic="true" className="text-xs text-muted-foreground">
-              {total} {total === 1 ? "item" : "itens"}
+            <h3 id="weekly-plan-title" className="text-display text-xs text-primary">
+              Treino de {selectedDay.label}
+            </h3>
+            <span className="text-xs text-muted-foreground">
+              {total} {total === 1 ? "item" : "itens"} na semana
             </span>
           </div>
 
-          <div className="mt-4 space-y-4">
-            {DAYS.map((currentDay) => (
-              <div key={currentDay.id} className="border-b border-border pb-3 last:border-0">
-                <p className="text-display text-lg">{currentDay.label}</p>
-                {(plan[currentDay.id]?.length ?? 0) === 0 ? (
-                  <p className="mt-1 text-xs text-muted-foreground">Descanso</p>
-                ) : (
-                  <ul className="mt-2 flex flex-wrap gap-2">
-                    {(plan[currentDay.id] ?? []).map((value, index) => {
-                      const entry = displayEntry(value);
-                      return (
-                        <li
-                          key={`${currentDay.id}-${index}-${value}`}
-                          className="flex max-w-full min-w-0 flex-wrap items-center gap-2 break-words rounded-full border border-border bg-secondary px-3 py-1 text-xs"
-                        >
-                          <span className="min-w-0">
-                            <span className="block break-words">{entry.name}</span>
-                            {entry.context && (
-                              <span className="block text-[9px] uppercase tracking-wider text-muted-foreground">
-                                {entry.context}
-                              </span>
-                            )}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => remove(currentDay.id, value)}
-                            aria-label={`Remover ${entry.name} de ${currentDay.label}`}
-                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                          >
-                            <X className="size-3" />
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
+          {selectedDayActivities.length === 0 ? (
+            <p className="mt-4 rounded-md border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
+              Dia de descanso. Adicione manobras ou atividades para montar seu treino.
+            </p>
+          ) : (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {selectedDayActivities.map((value, index) => {
+                const entry = displayEntry(value);
+                return (
+                  <li
+                    key={`${day}-${index}-${value}`}
+                    className="flex max-w-full min-w-0 flex-wrap items-center gap-2 break-words rounded-full border border-border bg-secondary px-3 py-1 text-xs"
+                  >
+                    <span className="min-w-0">
+                      <span className="block break-words">{entry.name}</span>
+                      {entry.context && (
+                        <span className="block text-[9px] uppercase tracking-wider text-muted-foreground">
+                          {entry.context}
+                        </span>
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => remove(day, value)}
+                      aria-label={`Remover ${entry.name} de ${selectedDay.label}`}
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
 
           <Button
             type="button"
