@@ -143,6 +143,10 @@ function cleanActivityName(value: string, trim = false) {
   const sanitized = sanitizeTextInput(value);
   return trim ? sanitized.trim() : sanitized;
 }
+
+function sanitizeGroupName(value: string) {
+  return value.normalize("NFC").replace(/[<>\p{Cc}]/gu, "").slice(0, 40);
+}
 export function Cronograma({
   value,
   onChange,
@@ -228,8 +232,8 @@ export function Cronograma({
   }, [query, trainingType, selectedCategory.id]);
 
   const saveGroup = () => {
-    const cleanName = sanitizeTextInput(groupName).trim().normalize("NFC");
-    if (!cleanName || cleanName.length > 40) { toast.error("Informe um nome válido de até 40 caracteres."); return; }
+    const cleanName = sanitizeGroupName(groupName).trim();
+    if (!cleanName || cleanName.length > 40 || /[<>\p{Cc}]/u.test(cleanName)) { toast.error("Informe um nome válido de até 40 caracteres, sem marcação HTML."); return; }
     if (groupTrickSelection.length === 0 || groupTrickSelection.length > MAX_GROUP_TRICKS) { toast.error("Selecione de 1 a " + MAX_GROUP_TRICKS + " manobras."); return; }
     const duplicate = plan.groups.some(group => group.id !== editingGroupId && group.name.toLocaleLowerCase("pt-BR") === cleanName.toLocaleLowerCase("pt-BR"));
     if (duplicate) { toast.error("Já existe um grupo com esse nome."); return; }
@@ -550,7 +554,7 @@ export function Cronograma({
             <p className="mt-1 text-xs text-muted-foreground">Crie combinações de manobras para reutilizar em vários dias. Editar um grupo atualiza todas as ocorrências no cronograma.</p>
             <div className="mt-3 space-y-3 rounded-md border border-border p-3">
               <label htmlFor="nome-grupo" className="block text-sm font-medium">{editingGroupId ? "Editar grupo" : "Nome do grupo"}</label>
-              <input id="nome-grupo" value={groupName} maxLength={40} onChange={event => setGroupName(sanitizeTextInput(event.target.value).slice(0, 40))} placeholder="Ex.: Base, Flip, Sessão de rua" className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm" />
+              <input id="nome-grupo" value={groupName} maxLength={40} onChange={event => setGroupName(sanitizeGroupName(event.target.value))} placeholder="Ex.: Base, Flip, Sessão de rua" className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm" />
               <p className="text-xs text-muted-foreground">Selecione as manobras que farão parte do grupo.</p>
               <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
                 {sections.flatMap(section => section.tricks).map(trick => (
