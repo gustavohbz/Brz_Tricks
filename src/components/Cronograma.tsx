@@ -5,7 +5,7 @@
    O formato salvo continua compatível com o plano local e na nuvem.
    ========================================================= */
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Eye, Plus, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, FolderPlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { previewTrainingPdf } from "@/lib/training-pdf";
 import { sections } from "@/data/tricks";
@@ -15,12 +15,17 @@ import {
   PLAN_DAY_IDS,
   PREPARATION_ACTIVITIES,
   STRENGTHENING_ACTIVITIES,
+  GROUP_ENTRY_PREFIX,
+  MAX_TRAINING_GROUPS,
+  MAX_GROUP_TRICKS,
   type Plan,
   type PlanDay,
+  type TrainingGroup,
 } from "@/lib/training-plan";
 import { Button } from "@/components/ui/button";
 import { MAX_TEXT_LENGTH, sanitizeTextInput, TEXT_INPUT_HELP } from "@/lib/text-input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const DAYS = [
   { id: "seg", label: "Segunda" },
@@ -96,7 +101,26 @@ function decodeEntry(value: string): ScheduledEntry | null {
   }
 }
 
-function displayEntry(value: string) {
+function encodeGroupEntry(groupId: string) {
+  return GROUP_ENTRY_PREFIX + JSON.stringify({ groupId });
+}
+
+function decodeGroupEntry(value: string): string | null {
+  if (!value.startsWith(GROUP_ENTRY_PREFIX)) return null;
+  try {
+    const parsed = JSON.parse(value.slice(GROUP_ENTRY_PREFIX.length)) as { groupId?: unknown };
+    return typeof parsed.groupId === "string" ? parsed.groupId : null;
+  } catch {
+    return null;
+  }
+}
+
+function displayEntry(value: string, groups: TrainingGroup[] = []) {
+  const groupId = decodeGroupEntry(value);
+  if (groupId) {
+    const group = groups.find(item => item.id === groupId);
+    return { name: group?.name ?? "Grupo indisponível", context: group ? `Grupo · ${group.tricks.length} manobras` : "Grupo não encontrado" };
+  }
   const entry = decodeEntry(value);
   if (!entry) {
     const legacyStrength = STRENGTHENING_ACTIVITIES.find((item) => item.name === value);
@@ -118,6 +142,10 @@ function displayEntry(value: string) {
 function cleanActivityName(value: string, trim = false) {
   const sanitized = sanitizeTextInput(value);
   return trim ? sanitized.trim() : sanitized;
+}
+
+function sanitizeGroupName(value: string) {
+  return value.normalize("NFC").replace(/[<>\p{Cc}]/gu, "").slice(0, 40);
 }
 export function Cronograma({
   value,
@@ -146,6 +174,10 @@ export function Cronograma({
   const [category, setCategory] = useState("flat");
   const [query, setQuery] = useState("");
   const [activityName, setActivityName] = useState("");
+  const [groupName, setGroupName] = useState("");
+  const [groupTrickSelection, setGroupTrickSelection] = useState<string[]>([]);
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const selectedDay = DAYS.find((currentDay) => currentDay.id === day) ?? DAYS[0];
   const selectedDayIndex = DAYS.findIndex((currentDay) => currentDay.id === day);
   const selectedDayActivities = plan[day] ?? [];
@@ -199,6 +231,39 @@ export function Cronograma({
     return available.filter((item) => !q || item.name.toLocaleLowerCase("pt-BR").includes(q));
   }, [query, trainingType, selectedCategory.id]);
 
+  const saveGroup = () => {
+    const cleanName = sanitizeGroupName(groupName).trim();
+    if (!cleanName || cleanName.length > 40 || /[<>\p{Cc}]/u.test(cleanName)) { toast.error("Informe um nome válido de até 40 caracteres, sem marcação HTML."); return; }
+    if (groupTrickSelection.length === 0 || groupTrickSelection.length > MAX_GROUP_TRICKS) { toast.error("Selecione de 1 a " + MAX_GROUP_TRICKS + " manobras."); return; }
+    const duplicate = plan.groups.some(group => group.id !== editingGroupId && group.name.toLocaleLowerCase("pt-BR") === cleanName.toLocaleLowerCase("pt-BR"));
+    if (duplicate) { toast.error("Já existe um grupo com esse nome."); return; }
+    if (!editingGroupId && plan.groups.length >= MAX_TRAINING_GROUPS) { toast.error("Você pode criar até " + MAX_TRAINING_GROUPS + " grupos."); return; }
+    const nextGroup: TrainingGroup = { id: editingGroupId ?? crypto.randomUUID(), name: cleanName, tricks: groupTrickSelection };
+    setPlan(current => ({ ...current, groups: editingGroupId ? current.groups.map(group => group.id === editingGroupId ? nextGroup : group) : [...current.groups, nextGroup] }));
+    setGroupName(""); setGroupTrickSelection([]); setEditingGroupId(null);
+    toast.success(editingGroupId ? "Grupo atualizado!" : "Grupo criado!");
+  };
+
+  const editGroup = (group: TrainingGroup) => { setEditingGroupId(group.id); setGroupName(group.name); setGroupTrickSelection(group.tricks); };
+
+  const deleteGroup = (groupId: string) => {
+    const groupToDelete = plan.groups.find(group => group.id === groupId);
+    if (!groupToDelete || !window.confirm("Excluir o grupo " + groupToDelete.name + "? Ele também será removido de todos os dias do cronograma.")) return;
+    const reference = encodeGroupEntry(groupId);
+    setPlan(current => ({ ...current, groups: current.groups.filter(group => group.id !== groupId), ...Object.fromEntries(PLAN_DAY_IDS.map(currentDay => [currentDay, current[currentDay].filter(entry => entry !== reference)])) }));
+    if (editingGroupId === groupId) { setEditingGroupId(null); setGroupName(""); setGroupTrickSelection([]); }
+    if (activeGroupId === groupId) setActiveGroupId(null);
+    toast.success("Grupo excluído.");
+  };
+
+  const addGroupToDay = (group: TrainingGroup) => {
+    const reference = encodeGroupEntry(group.id);
+    if (plan[day].includes(reference)) { toast.info("Esse grupo já está no treino deste dia."); return; }
+    if (plan[day].length >= 30) { toast.error("Limite de 30 atividades neste dia."); return; }
+    setPlan(current => ({ ...current, [day]: [...current[day], reference] }));
+    toast.success("Grupo adicionado!", { duration: 1800 });
+  };
+
   const add = (name: string) => {
     if (plan[day].length >= 30) return;
     const cleanName = cleanActivityName(name, true);
@@ -237,7 +302,7 @@ export function Cronograma({
     void import("@/lib/training-pdf").then(async ({ createTrainingPdf, previewTrainingPdf }) => {
       const blob = await createTrainingPdf(DAYS.map(day => ({
         label: day.label,
-        activities: snapshot[day.id].map(displayEntry),
+        activities: snapshot[day.id].map(value => displayEntry(value, snapshot.groups)),
       })));
       if (!cancelled) setPdfExport({ source: pdfSource, blob, preview: previewTrainingPdf });
     }).catch(() => { if (!cancelled) setPdfError(true); });
@@ -480,6 +545,47 @@ export function Cronograma({
             </div>
           )}
           {plan[day].length >= 30 && <p role="status" className="mt-3 text-sm text-muted-foreground">Limite de 30 atividades neste dia. Remova uma para adicionar outra.</p>}
+
+          <section aria-labelledby="training-groups-title" className="mt-6 border-t border-border pt-5">
+            <div className="flex items-center gap-2">
+              <FolderPlus className="size-4 text-primary" aria-hidden="true" />
+              <h4 id="training-groups-title" className="text-display text-sm text-primary">4. Grupos</h4>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">Crie combinações de manobras para reutilizar em vários dias. Editar um grupo atualiza todas as ocorrências no cronograma.</p>
+            <div className="mt-3 space-y-3 rounded-md border border-border p-3">
+              <label htmlFor="nome-grupo" className="block text-sm font-medium">{editingGroupId ? "Editar grupo" : "Nome do grupo"}</label>
+              <input id="nome-grupo" value={groupName} maxLength={40} onChange={event => setGroupName(sanitizeGroupName(event.target.value))} placeholder="Ex.: Base, Flip, Sessão de rua" className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm" />
+              <p className="text-xs text-muted-foreground">Selecione as manobras que farão parte do grupo.</p>
+              <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
+                {sections.flatMap(section => section.tricks).map(trick => (
+                  <label key={trick.name} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-secondary">
+                    <input type="checkbox" checked={groupTrickSelection.includes(trick.name)} disabled={!groupTrickSelection.includes(trick.name) && groupTrickSelection.length >= MAX_GROUP_TRICKS} onChange={event => setGroupTrickSelection(current => event.target.checked ? [...current, trick.name] : current.filter(name => name !== trick.name))} className="size-4 accent-primary" />
+                    <span className="text-sm">{trick.name}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" onClick={saveGroup} disabled={!groupName.trim() || groupTrickSelection.length === 0}>{editingGroupId ? "Salvar alterações" : "Criar grupo"}</Button>
+                {editingGroupId && <Button type="button" variant="outline" onClick={() => { setEditingGroupId(null); setGroupName(""); setGroupTrickSelection([]); }}>Cancelar edição</Button>}
+              </div>
+            </div>
+            {plan.groups.length > 0 ? (
+              <ul className="mt-3 space-y-2">
+                {plan.groups.map(group => (
+                  <li key={group.id} className="rounded-md border border-border p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0"><p className="break-words text-sm font-medium">{group.name}</p><p className="text-xs text-muted-foreground">{group.tricks.length} manobras · {group.tricks.slice(0, 3).join(", ")}{group.tricks.length > 3 ? "…" : ""}</p></div>
+                      <div className="flex flex-wrap gap-1">
+                        <Button type="button" size="sm" variant="outline" onClick={() => addGroupToDay(group)} disabled={plan[day].length >= 30}><Plus className="mr-1 size-3" />Adicionar ao dia</Button>
+                        <Button type="button" size="icon" variant="ghost" aria-label={"Editar grupo " + group.name} onClick={() => editGroup(group)}><Pencil className="size-4" /></Button>
+                        <Button type="button" size="icon" variant="ghost" aria-label={"Excluir grupo " + group.name} onClick={() => deleteGroup(group.id)}><Trash2 className="size-4" /></Button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-3 rounded-md border border-dashed border-border px-3 py-5 text-center text-xs text-muted-foreground">Você ainda não criou nenhum grupo.</p>}
+          </section>
         </section>
 
         <section
@@ -502,14 +608,20 @@ export function Cronograma({
           ) : (
             <ul className="mt-4 flex flex-wrap gap-2">
               {selectedDayActivities.map((value, index) => {
-                const entry = displayEntry(value);
+                const groupId = decodeGroupEntry(value);
+                const group = groupId ? plan.groups.find(item => item.id === groupId) : undefined;
+                const entry = displayEntry(value, plan.groups);
                 return (
                   <li
                     key={`${day}-${index}-${value}`}
                     className="flex max-w-full min-w-0 flex-wrap items-center gap-2 break-words rounded-full border border-border bg-secondary px-3 py-1 text-xs"
                   >
                     <span className="min-w-0">
-                      <span className="block break-words">{entry.name}</span>
+                      {group ? (
+                        <button type="button" onClick={() => setActiveGroupId(group.id)} className="block break-words text-left font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                          {entry.name}
+                        </button>
+                      ) : <span className="block break-words">{entry.name}</span>}
                       {entry.context && (
                         <span className="block text-[9px] uppercase tracking-wider text-muted-foreground">
                           {entry.context}
@@ -534,7 +646,7 @@ export function Cronograma({
             type="button"
             variant="outline"
             className="mt-5 min-h-11 w-full focus-visible:ring-2 focus-visible:ring-primary"
-            onClick={() => setPlan(() => emptyPlan())}
+            onClick={() => setPlan(current => ({ ...emptyPlan(), groups: current.groups }))}
             disabled={total === 0}
           >
             <Trash2 className="mr-2 size-4" />
@@ -542,6 +654,19 @@ export function Cronograma({
           </Button>
         </section>
       </div>
+      <Dialog open={!!activeGroupId} onOpenChange={open => { if (!open) setActiveGroupId(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{plan.groups.find(group => group.id === activeGroupId)?.name ?? "Grupo de manobras"}</DialogTitle>
+            <DialogDescription>Manobras salvas neste grupo reutilizável.</DialogDescription>
+          </DialogHeader>
+          <ul className="max-h-[60vh] space-y-2 overflow-y-auto">
+            {(plan.groups.find(group => group.id === activeGroupId)?.tricks ?? []).map((trick, index) => (
+              <li key={trick} className="rounded-md border border-border px-3 py-2 text-sm">{index + 1}. {trick}</li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
       <div className="mt-6 flex flex-col items-start gap-2 border-t border-border pt-5 sm:items-end">
         <Button
           type="button"
