@@ -602,14 +602,20 @@ export function Cronograma({
           ) : (
             <ul className="mt-4 flex flex-wrap gap-2">
               {selectedDayActivities.map((value, index) => {
-                const entry = displayEntry(value);
+                const groupId = decodeGroupEntry(value);
+                const group = groupId ? plan.groups.find(item => item.id === groupId) : undefined;
+                const entry = displayEntry(value, plan.groups);
                 return (
                   <li
                     key={`${day}-${index}-${value}`}
                     className="flex max-w-full min-w-0 flex-wrap items-center gap-2 break-words rounded-full border border-border bg-secondary px-3 py-1 text-xs"
                   >
                     <span className="min-w-0">
-                      <span className="block break-words">{entry.name}</span>
+                      {group ? (
+                        <button type="button" onClick={() => setActiveGroupId(group.id)} className="block break-words text-left font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                          {entry.name}
+                        </button>
+                      ) : <span className="block break-words">{entry.name}</span>}
                       {entry.context && (
                         <span className="block text-[9px] uppercase tracking-wider text-muted-foreground">
                           {entry.context}
@@ -642,6 +648,19 @@ export function Cronograma({
           </Button>
         </section>
       </div>
+      <Dialog open={!!activeGroupId} onOpenChange={open => { if (!open) setActiveGroupId(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{plan.groups.find(group => group.id === activeGroupId)?.name ?? "Grupo de manobras"}</DialogTitle>
+            <DialogDescription>Manobras salvas neste grupo reutilizável.</DialogDescription>
+          </DialogHeader>
+          <ul className="max-h-[60vh] space-y-2 overflow-y-auto">
+            {(plan.groups.find(group => group.id === activeGroupId)?.tricks ?? []).map((trick, index) => (
+              <li key={trick} className="rounded-md border border-border px-3 py-2 text-sm">{index + 1}. {trick}</li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
       <div className="mt-6 flex flex-col items-start gap-2 border-t border-border pt-5 sm:items-end">
         <Button
           type="button"
