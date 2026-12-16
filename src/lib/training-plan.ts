@@ -31,7 +31,7 @@ const availableTricks = new Set(sections.flatMap(section => section.tricks.map(t
 export const trainingGroupSchema = z.object({
   id: z.string().uuid(),
   name: z.string().trim().min(1).max(40)
-    .regex(/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u, "Use letras, números, espaços, hífen ou sublinhado no nome do grupo."),
+    .regex(/^[^\p{Cc}<>]+$/u, "O nome não pode conter caracteres de controle ou marcação HTML."),
   tricks: z.array(z.string().min(1).max(100)).min(1).max(MAX_GROUP_TRICKS),
 }).strict().superRefine((group, ctx) => {
   if (new Set(group.tricks).size !== group.tricks.length) {
