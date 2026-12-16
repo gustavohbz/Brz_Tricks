@@ -77,14 +77,13 @@ export function validatePlanChanges(value: unknown, previous: unknown): Plan {
       if (entry.startsWith(GROUP_ENTRY_PREFIX)) {
         let groupId: string;
         try {
-          const parsed = JSON.parse(entry.slice(GROUP_ENTRY_PREFIX.length)) as { groupId?: unknown };
-          if (typeof parsed.groupId !== "string") throw new Error();
+          const parsed = z.object({ groupId: z.string().uuid() }).strict().parse(JSON.parse(entry.slice(GROUP_ENTRY_PREFIX.length)));
           groupId = parsed.groupId;
         } catch {
           if (oldGroupEntries.has(entry)) continue;
           throw new Error("Referência de grupo inválida.");
         }
-        if (!groupIds.has(groupId) && !oldGroupEntries.has(entry)) throw new Error("Grupo não encontrado.");
+        if (!groupIds.has(groupId)) throw new Error("Grupo não encontrado.");
       } else if (!existing.has(entry)) {
         activityEntrySchema.parse(entry);
       }
