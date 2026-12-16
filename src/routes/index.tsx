@@ -375,7 +375,7 @@ function Index() {
           <span className="text-primary">TRICKS</span>
         </h1>
         <p className="relative mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-          Sabe o que os skatistas que evoluem têm em comum? Eles treinam com propósito. Skate também se treina: pratique fundamentos, trabalhe suas manobras e mantenha a constância. Está começando ou sente que parou no mesmo nível? Organize seus treinos e transforme cada sessão em progresso.
+          Não basta acertar uma manobra uma vez. Evoluir é saber o que treinar, acompanhar seu progresso e chegar a cada sessão com um novo objetivo. Na BRZ Tricks, você organiza seu cronograma, desenvolve consistência e transforma cada rolê em um passo concreto rumo à próxima manobra. Seu próximo nível tem um plano. Comece a construir o seu.
         </p>
 
         <div className="relative mt-10 flex flex-col items-center gap-3">
