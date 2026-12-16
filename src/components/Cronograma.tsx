@@ -243,6 +243,8 @@ export function Cronograma({
   const editGroup = (group: TrainingGroup) => { setEditingGroupId(group.id); setGroupName(group.name); setGroupTrickSelection(group.tricks); };
 
   const deleteGroup = (groupId: string) => {
+    const groupToDelete = plan.groups.find(group => group.id === groupId);
+    if (!groupToDelete || !window.confirm("Excluir o grupo " + groupToDelete.name + "? Ele também será removido de todos os dias do cronograma.")) return;
     const reference = encodeGroupEntry(groupId);
     setPlan(current => ({ ...current, groups: current.groups.filter(group => group.id !== groupId), ...Object.fromEntries(PLAN_DAY_IDS.map(currentDay => [currentDay, current[currentDay].filter(entry => entry !== reference)])) }));
     if (editingGroupId === groupId) { setEditingGroupId(null); setGroupName(""); setGroupTrickSelection([]); }
@@ -640,7 +642,7 @@ export function Cronograma({
             type="button"
             variant="outline"
             className="mt-5 min-h-11 w-full focus-visible:ring-2 focus-visible:ring-primary"
-            onClick={() => setPlan(() => emptyPlan())}
+            onClick={() => setPlan(current => ({ ...emptyPlan(), groups: current.groups }))}
             disabled={total === 0}
           >
             <Trash2 className="mr-2 size-4" />
