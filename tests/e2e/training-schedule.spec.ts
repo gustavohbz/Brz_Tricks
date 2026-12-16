@@ -35,6 +35,7 @@ test("as setas percorrem a semana de forma circular", async ({ page }) => {
 
 
 test("cria grupo reutilizável e propaga edições para todas as ocorrências", async ({ page }) => {
+  await page.getByRole("button", { name: "Criar grupo" }).click();
   await page.getByLabel("Nome do grupo").fill("Base");
   await page.getByLabel("Ollie", { exact: true }).check();
   await page.getByLabel("Nollie", { exact: true }).check();
