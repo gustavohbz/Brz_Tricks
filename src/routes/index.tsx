@@ -374,15 +374,20 @@ function Index() {
           <br />
           <span className="text-primary">TRICKS</span>
         </h1>
-        <p className="relative mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-          Sabe o que os skatistas que evoluem têm em comum? Eles treinam com propósito.
-
-Skate também se treina. Não basta acertar uma manobra uma vez: evoluir é praticar fundamentos, trabalhar suas manobras, acompanhar seu progresso e chegar a cada sessão com um novo objetivo.
-
-Na BRZ Tricks, você organiza seus treinos, desenvolve consistência e transforma cada rolê em um passo concreto rumo à próxima conquista.
-
-Chegou a hora de tirar sua evolução do papel.
-        </p>
+        <div className="relative mt-6 w-full max-w-3xl rounded-xl border border-border/70 bg-card/90 px-5 py-6 text-left shadow-xl backdrop-blur-sm sm:px-8 sm:py-7">
+          <p className="text-base leading-relaxed text-card-foreground">
+            Sabe o que os skatistas que evoluem têm em comum? Eles treinam com propósito.
+          </p>
+          <p className="mt-4 text-base leading-relaxed text-card-foreground">
+            Skate também se treina. Não basta acertar uma manobra uma vez: evoluir é praticar fundamentos, trabalhar suas manobras, acompanhar seu progresso e chegar a cada sessão com um novo objetivo.
+          </p>
+          <p className="mt-4 text-base leading-relaxed text-card-foreground">
+            Na BRZ Tricks, você organiza seus treinos, desenvolve consistência e transforma cada rolê em um passo concreto rumo à próxima conquista.
+          </p>
+          <p className="mt-4 text-base font-semibold leading-relaxed text-card-foreground">
+            Chegou a hora de tirar sua evolução do papel.
+          </p>
+        </div>
 
         <div className="relative mt-10 flex flex-col items-center gap-3">
           <Button
@@ -390,7 +395,7 @@ Chegou a hora de tirar sua evolução do papel.
             onClick={() => go("secao-fundamentos")}
             className="text-display ring-glow h-14 px-10 text-lg"
           >
-            CONFIRA
+            Comece a EVOLUIR agora!
           </Button>
         </div>
 
