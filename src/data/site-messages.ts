@@ -2,7 +2,7 @@
 export const advertisingBanner = {
   href: "/treinos",
   label: "DESTAQUE · BRZ TRICKS.",
-  title: "Seu próximo passo começa no skate.",
+  title: "Treine com propósito. Evolua no skate.",
   action: "Montar meu cronograma",
 };
 
