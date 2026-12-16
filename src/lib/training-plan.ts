@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { textInputSchema } from "./text-input";
+import { sections } from "@/data/tricks";
 
 export const PLAN_DAY_IDS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"] as const;
 export const ENTRY_PREFIX = "brz-planner-v1:";
@@ -23,11 +24,43 @@ export const activityEntrySchema = z.string().max(500).transform((value, ctx) =>
   }
 });
 
+export const GROUP_ENTRY_PREFIX = "brz-group-v1:";
+export const MAX_TRAINING_GROUPS = 20;
+export const MAX_GROUP_TRICKS = 30;
+const availableTricks = new Set(sections.flatMap(section => section.tricks.map(trick => trick.name)));
+export const trainingGroupSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().trim().min(1).max(40)
+    .regex(/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u, "Use letras, números, espaços, hífen ou sublinhado no nome do grupo."),
+  tricks: z.array(z.string().min(1).max(100)).min(1).max(MAX_GROUP_TRICKS),
+}).strict().superRefine((group, ctx) => {
+  if (new Set(group.tricks).size !== group.tricks.length) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "O grupo não pode conter manobras duplicadas.", path: ["tricks"] });
+  }
+  group.tricks.forEach((trick, index) => {
+    if (!availableTricks.has(trick)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Manobra não encontrada no catálogo.", path: ["tricks", index] });
+    }
+  });
+});
+export const trainingGroupsSchema = z.array(trainingGroupSchema).max(MAX_TRAINING_GROUPS)
+  .superRefine((groups, ctx) => {
+    const ids = new Set<string>();
+    const names = new Set<string>();
+    groups.forEach((group, index) => {
+      const normalizedName = group.name.normalize("NFC").trim().toLocaleLowerCase("pt-BR");
+      if (ids.has(group.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Identificador de grupo duplicado.", path: [index, "id"] });
+      if (names.has(normalizedName)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Já existe um grupo com esse nome.", path: [index, "name"] });
+      ids.add(group.id);
+      names.add(normalizedName);
+    });
+  });
+
 export const planInputSchema = z.object({
   seg: z.array(z.string()), ter: z.array(z.string()),
   qua: z.array(z.string()), qui: z.array(z.string()),
   sex: z.array(z.string()), sab: z.array(z.string()),
-  dom: z.array(z.string()), stretchingDefaultApplied: z.boolean(),
+  dom: z.array(z.string()), stretchingDefaultApplied: z.boolean(),\n  groups: trainingGroupsSchema.default([]),
 }).strict();
 
 /** Grandfather only the caller's previously stored values, never client-provided history. */
@@ -35,11 +68,28 @@ export function validatePlanChanges(value: unknown, previous: unknown): Plan {
   const plan = planInputSchema.parse(value);
   const old = normalizePlan(previous);
   const existing = new Set(PLAN_DAY_IDS.flatMap(day => old[day]));
+  const oldGroupEntries = new Set(PLAN_DAY_IDS.flatMap(day => old[day]).filter(entry => entry.startsWith(GROUP_ENTRY_PREFIX)));
+  const groupIds = new Set(plan.groups.map(group => group.id));
   for (const day of PLAN_DAY_IDS) {
     if (plan[day].length > Math.max(30, old[day].length)) throw new Error("Máximo de 30 atividades por dia.");
-    for (const entry of plan[day]) if (!existing.has(entry)) activityEntrySchema.parse(entry);
+    for (const entry of plan[day]) {
+      if (entry.startsWith(GROUP_ENTRY_PREFIX)) {
+        let groupId: string;
+        try {
+          const parsed = JSON.parse(entry.slice(GROUP_ENTRY_PREFIX.length)) as { groupId?: unknown };
+          if (typeof parsed.groupId !== "string") throw new Error();
+          groupId = parsed.groupId;
+        } catch {
+          if (oldGroupEntries.has(entry)) continue;
+          throw new Error("Referência de grupo inválida.");
+        }
+        if (!groupIds.has(groupId) && !oldGroupEntries.has(entry)) throw new Error("Grupo não encontrado.");
+      } else if (!existing.has(entry)) {
+        activityEntrySchema.parse(entry);
+      }
+    }
   }
-  return plan;
+  return { ...plan, groups: plan.groups };
 }
 
 export type PlanDay = (typeof PLAN_DAY_IDS)[number];
@@ -106,7 +156,15 @@ export function normalizePlan(value: unknown): Plan {
     plan.seg = [WEEKLY_STRETCHING, ...plan.seg];
   }
 
-  return { ...plan, stretchingDefaultApplied: true };
+  const groups = Array.isArray(source.groups)
+    ? source.groups.filter((group): group is TrainingGroup => {
+        if (!group || typeof group !== "object") return false;
+        const item = group as Record<string, unknown>;
+        return typeof item.id === "string" && typeof item.name === "string" &&
+          Array.isArray(item.tricks) && item.tricks.every(trick => typeof trick === "string");
+      }).slice(0, MAX_TRAINING_GROUPS)
+    : [];
+  return { ...plan, stretchingDefaultApplied: true, groups };
 }
 
 /** Verifica somente atividades dos dias, ignorando os metadados do planner. */
