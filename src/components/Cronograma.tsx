@@ -227,6 +227,37 @@ export function Cronograma({
     return available.filter((item) => !q || item.name.toLocaleLowerCase("pt-BR").includes(q));
   }, [query, trainingType, selectedCategory.id]);
 
+  const saveGroup = () => {
+    const cleanName = sanitizeTextInput(groupName).trim().normalize("NFC");
+    if (!cleanName || cleanName.length > 40) { toast.error("Informe um nome válido de até 40 caracteres."); return; }
+    if (groupTrickSelection.length === 0 || groupTrickSelection.length > MAX_GROUP_TRICKS) { toast.error("Selecione de 1 a " + MAX_GROUP_TRICKS + " manobras."); return; }
+    const duplicate = plan.groups.some(group => group.id !== editingGroupId && group.name.toLocaleLowerCase("pt-BR") === cleanName.toLocaleLowerCase("pt-BR"));
+    if (duplicate) { toast.error("Já existe um grupo com esse nome."); return; }
+    if (!editingGroupId && plan.groups.length >= MAX_TRAINING_GROUPS) { toast.error("Você pode criar até " + MAX_TRAINING_GROUPS + " grupos."); return; }
+    const nextGroup: TrainingGroup = { id: editingGroupId ?? crypto.randomUUID(), name: cleanName, tricks: groupTrickSelection };
+    setPlan(current => ({ ...current, groups: editingGroupId ? current.groups.map(group => group.id === editingGroupId ? nextGroup : group) : [...current.groups, nextGroup] }));
+    setGroupName(""); setGroupTrickSelection([]); setEditingGroupId(null);
+    toast.success(editingGroupId ? "Grupo atualizado!" : "Grupo criado!");
+  };
+
+  const editGroup = (group: TrainingGroup) => { setEditingGroupId(group.id); setGroupName(group.name); setGroupTrickSelection(group.tricks); };
+
+  const deleteGroup = (groupId: string) => {
+    const reference = encodeGroupEntry(groupId);
+    setPlan(current => ({ ...current, groups: current.groups.filter(group => group.id !== groupId), ...Object.fromEntries(PLAN_DAY_IDS.map(currentDay => [currentDay, current[currentDay].filter(entry => entry !== reference)])) }));
+    if (editingGroupId === groupId) { setEditingGroupId(null); setGroupName(""); setGroupTrickSelection([]); }
+    if (activeGroupId === groupId) setActiveGroupId(null);
+    toast.success("Grupo excluído.");
+  };
+
+  const addGroupToDay = (group: TrainingGroup) => {
+    const reference = encodeGroupEntry(group.id);
+    if (plan[day].includes(reference)) { toast.info("Esse grupo já está no treino deste dia."); return; }
+    if (plan[day].length >= 30) { toast.error("Limite de 30 atividades neste dia."); return; }
+    setPlan(current => ({ ...current, [day]: [...current[day], reference] }));
+    toast.success("Grupo adicionado!", { duration: 1800 });
+  };
+
   const add = (name: string) => {
     if (plan[day].length >= 30) return;
     const cleanName = cleanActivityName(name, true);
@@ -265,7 +296,7 @@ export function Cronograma({
     void import("@/lib/training-pdf").then(async ({ createTrainingPdf, previewTrainingPdf }) => {
       const blob = await createTrainingPdf(DAYS.map(day => ({
         label: day.label,
-        activities: snapshot[day.id].map(displayEntry),
+        activities: snapshot[day.id].map(value => displayEntry(value, snapshot.groups)),
       })));
       if (!cancelled) setPdfExport({ source: pdfSource, blob, preview: previewTrainingPdf });
     }).catch(() => { if (!cancelled) setPdfError(true); });
