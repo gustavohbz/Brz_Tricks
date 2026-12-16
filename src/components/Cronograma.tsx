@@ -170,6 +170,10 @@ export function Cronograma({
   const [category, setCategory] = useState("flat");
   const [query, setQuery] = useState("");
   const [activityName, setActivityName] = useState("");
+  const [groupName, setGroupName] = useState("");
+  const [groupTrickSelection, setGroupTrickSelection] = useState<string[]>([]);
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const selectedDay = DAYS.find((currentDay) => currentDay.id === day) ?? DAYS[0];
   const selectedDayIndex = DAYS.findIndex((currentDay) => currentDay.id === day);
   const selectedDayActivities = plan[day] ?? [];
