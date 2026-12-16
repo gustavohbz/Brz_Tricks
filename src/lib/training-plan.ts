@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { textInputSchema } from "./text-input";
-import { sections } from "@/data/tricks";
 
 export const PLAN_DAY_IDS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"] as const;
 export const ENTRY_PREFIX = "brz-planner-v1:";
@@ -32,16 +31,18 @@ export const trainingGroupSchema = z.object({
   id: z.string().uuid(),
   name: z.string().trim().min(1).max(40)
     .regex(/^[^\p{Cc}<>]+$/u, "O nome não pode conter caracteres de controle ou marcação HTML."),
-  tricks: z.array(z.string().min(1).max(100)).min(1).max(MAX_GROUP_TRICKS),
+  tricks: z.array(textInputSchema(1)).min(1).max(MAX_GROUP_TRICKS),
 }).strict().superRefine((group, ctx) => {
-  if (new Set(group.tricks).size !== group.tricks.length) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "O grupo não pode conter manobras duplicadas.", path: ["tricks"] });
+  const normalizedTricks = group.tricks.map(trick =>
+    trick.normalize("NFC").trim().toLocaleLowerCase("pt-BR"),
+  );
+  if (new Set(normalizedTricks).size !== normalizedTricks.length) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "O grupo não pode conter manobras duplicadas.",
+      path: ["tricks"],
+    });
   }
-  group.tricks.forEach((trick, index) => {
-    if (!availableTricks.has(trick)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Manobra não encontrada no catálogo.", path: ["tricks", index] });
-    }
-  });
 });
 export const trainingGroupsSchema = z.array(trainingGroupSchema).max(MAX_TRAINING_GROUPS)
   .superRefine((groups, ctx) => {
