@@ -60,7 +60,8 @@ export const planInputSchema = z.object({
   seg: z.array(z.string()), ter: z.array(z.string()),
   qua: z.array(z.string()), qui: z.array(z.string()),
   sex: z.array(z.string()), sab: z.array(z.string()),
-  dom: z.array(z.string()), stretchingDefaultApplied: z.boolean(),\n  groups: trainingGroupsSchema.default([]),
+  dom: z.array(z.string()), stretchingDefaultApplied: z.boolean(),
+  groups: trainingGroupsSchema.default([]),
 }).strict();
 
 /** Grandfather only the caller's previously stored values, never client-provided history. */
@@ -99,6 +100,13 @@ export type Plan = Record<PlanDay, string[]> & {
    * Mantém a remoção voluntária ao recarregar o planner.
    */
   stretchingDefaultApplied: boolean;
+  groups: TrainingGroup[];
+};
+
+export type TrainingGroup = {
+  id: string;
+  name: string;
+  tricks: string[];
 };
 
 export const WEEKLY_STRETCHING = "Alongamento";
@@ -124,6 +132,7 @@ export function emptyPlan(): Plan {
     sab: [],
     dom: [],
     stretchingDefaultApplied: true,
+    groups: [],
   };
 }
 
