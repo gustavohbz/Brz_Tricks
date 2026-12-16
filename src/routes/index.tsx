@@ -65,7 +65,7 @@ export const Route = createFileRoute("/")({
 
   head: () => ({
     meta: [
-      { title: "Brauza Skate Co. | De Skatista para Skatista" },
+      { title: "BRZ Tricks | Sua plataforma de Skate" },
       {
         name: "description",
         content:
