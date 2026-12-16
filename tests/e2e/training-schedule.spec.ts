@@ -54,7 +54,7 @@ test("cria grupo reutilizável e propaga edições para todas as ocorrências", 
   await page.getByRole("button", { name: "Base", exact: true }).click();
   await expect(page.getByRole("dialog").getByText("Kickflip")).toBeVisible();
 
-  await page.getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Ver dia anterior" }).click();
   await page.getByRole("button", { name: "Base", exact: true }).click();
   await expect(page.getByRole("dialog").getByText("Kickflip")).toBeVisible();
