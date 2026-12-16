@@ -176,6 +176,7 @@ export function Cronograma({
   const [activityName, setActivityName] = useState("");
   const [groupName, setGroupName] = useState("");
   const [groupTrickSelection, setGroupTrickSelection] = useState<string[]>([]);
+  const [groupCustomTrickName, setGroupCustomTrickName] = useState("");
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [groupEditorOpen, setGroupEditorOpen] = useState(false);
@@ -241,11 +242,27 @@ export function Cronograma({
     if (!editingGroupId && plan.groups.length >= MAX_TRAINING_GROUPS) { toast.error("Você pode criar até " + MAX_TRAINING_GROUPS + " grupos."); return; }
     const nextGroup: TrainingGroup = { id: editingGroupId ?? crypto.randomUUID(), name: cleanName, tricks: groupTrickSelection };
     setPlan(current => ({ ...current, groups: editingGroupId ? current.groups.map(group => group.id === editingGroupId ? nextGroup : group) : [...current.groups, nextGroup] }));
-    setGroupName(""); setGroupTrickSelection([]); setEditingGroupId(null); setGroupEditorOpen(false);
+    setGroupName(""); setGroupTrickSelection([]); setGroupCustomTrickName(""); setEditingGroupId(null); setGroupEditorOpen(false);
     toast.success(editingGroupId ? "Grupo atualizado!" : "Grupo criado!");
   };
 
-  const editGroup = (group: TrainingGroup) => { setEditingGroupId(group.id); setGroupName(group.name); setGroupTrickSelection(group.tricks); setGroupEditorOpen(true); };
+  const addCustomGroupTrick = () => {
+    const cleanName = cleanActivityName(groupCustomTrickName, true);
+    if (!cleanName) return;
+    const normalizedName = cleanName.normalize("NFC").toLocaleLowerCase("pt-BR");
+    if (groupTrickSelection.some(trick => trick.normalize("NFC").trim().toLocaleLowerCase("pt-BR") === normalizedName)) {
+      toast.info("Essa manobra já está selecionada.");
+      return;
+    }
+    if (groupTrickSelection.length >= MAX_GROUP_TRICKS) {
+      toast.error("Um grupo pode ter até " + MAX_GROUP_TRICKS + " manobras.");
+      return;
+    }
+    setGroupTrickSelection(current => [...current, cleanName]);
+    setGroupCustomTrickName("");
+  };
+
+  const editGroup = (group: TrainingGroup) => { setEditingGroupId(group.id); setGroupName(group.name); setGroupTrickSelection(group.tricks); setGroupCustomTrickName(""); setGroupEditorOpen(true); };
 
   const deleteGroup = (groupId: string) => {
     const groupToDelete = plan.groups.find(group => group.id === groupId);
@@ -356,7 +373,7 @@ export function Cronograma({
               <p className="mt-1 text-xs text-muted-foreground">Organize combinações de manobras e reutilize-as em diferentes dias.</p>
             </div>
           </div>
-          <Button type="button" onClick={() => { setEditingGroupId(null); setGroupName(""); setGroupTrickSelection([]); setGroupEditorOpen(true); }}>
+          <Button type="button" onClick={() => { setEditingGroupId(null); setGroupName(""); setGroupTrickSelection([]); setGroupCustomTrickName(""); setGroupEditorOpen(true); }}>
             <Plus className="mr-2 size-4" />Criar grupo
           </Button>
         </div>
@@ -666,7 +683,35 @@ export function Cronograma({
           <div className="space-y-3">
             <label htmlFor="nome-grupo" className="block text-sm font-medium">Nome do grupo</label>
             <input id="nome-grupo" value={groupName} maxLength={40} onChange={event => setGroupName(sanitizeGroupName(event.target.value))} placeholder="Ex.: Base, Flip, Sessão de rua" className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm" />
-            <p className="text-xs text-muted-foreground">Selecione de 1 a {MAX_GROUP_TRICKS} manobras.</p>
+            <p className="text-xs text-muted-foreground">Selecione do catálogo ou adicione manobras personalizadas. Limite de {MAX_GROUP_TRICKS} por grupo.</p>
+            <div className="flex min-w-0 gap-2">
+              <input
+                aria-label="Nome da manobra personalizada"
+                value={groupCustomTrickName}
+                maxLength={MAX_TEXT_LENGTH}
+                title={TEXT_INPUT_HELP}
+                onChange={event => setGroupCustomTrickName(cleanActivityName(event.target.value))}
+                onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addCustomGroupTrick(); } }}
+                placeholder="Ex.: No comply, impossible..."
+                className="min-h-11 min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
+              />
+              <Button type="button" variant="outline" onClick={addCustomGroupTrick} disabled={!groupCustomTrickName.trim() || groupTrickSelection.length >= MAX_GROUP_TRICKS}>
+                <Plus className="mr-1 size-4" />Adicionar
+              </Button>
+            </div>
+            {groupTrickSelection.some(name => !sections.some(section => section.tricks.some(trick => trick.name === name))) && (
+              <div className="space-y-1 rounded-md border border-border p-2">
+                <p className="text-xs font-medium">Manobras personalizadas</p>
+                {groupTrickSelection.filter(name => !sections.some(section => section.tricks.some(trick => trick.name === name))).map(name => (
+                  <div key={name} className="flex items-center justify-between gap-2 text-sm">
+                    <span className="break-words">{name}</span>
+                    <Button type="button" size="icon" variant="ghost" aria-label={"Remover manobra " + name} onClick={() => setGroupTrickSelection(current => current.filter(item => item !== name))}>
+                      <X className="size-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
               {sections.flatMap(section => section.tricks).map(trick => (
                 <label key={trick.name} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-secondary">
