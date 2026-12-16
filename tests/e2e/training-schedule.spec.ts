@@ -41,10 +41,12 @@ test("cria grupo reutilizável e propaga edições para todas as ocorrências", 
   await page.getByRole("button", { name: "Criar grupo" }).click();
 
   await expect(page.getByText("Base", { exact: true })).toBeVisible();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("cronograma-treinos") ?? "{}").groups?.length === 1);
   await page.reload();
   await expect(page.getByText("Base", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Adicionar ao dia" }).click();
   await expect(page.getByRole("button", { name: "Base", exact: true })).toBeVisible();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("cronograma-treinos") ?? "{}").seg?.some((entry: string) => entry.startsWith("brz-group-v1:")));
   await page.reload();
   await expect(page.getByRole("button", { name: "Base", exact: true })).toBeVisible();
 
