@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { textInputSchema } from "./text-input";
-import { sections } from "@/data/tricks";
 
 export const PLAN_DAY_IDS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"] as const;
 export const ENTRY_PREFIX = "brz-planner-v1:";
