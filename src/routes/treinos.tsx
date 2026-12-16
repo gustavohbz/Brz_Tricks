@@ -23,7 +23,7 @@ const SHOW_TRAINING_FOCUS = false;
 export const Route = createFileRoute("/treinos")({
   head: () => ({
     meta: [
-      { title: "Meus treinos — Brauza Skate Co." },
+      { title: "BRZ Tricks | Cronograma" },
       {
         name: "description",
         content:
