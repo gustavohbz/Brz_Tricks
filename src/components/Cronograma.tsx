@@ -208,12 +208,14 @@ export function Cronograma({
       category: selectedCategory.id,
       name: cleanName,
     });
-    setPlan((current) =>
-      current[day]?.includes(entry)
-        ? current
-        : { ...current, [day]: [...(current[day] ?? []), entry] },
-    );
+    if (plan[day]?.includes(entry)) return;
+
+    setPlan((current) => ({
+      ...current,
+      [day]: [...(current[day] ?? []), entry],
+    }));
     setActivityName("");
+    toast.success("Adicionado!", { duration: 1800 });
   };
 
   const remove = (targetDay: PlanDay, entry: string) =>
