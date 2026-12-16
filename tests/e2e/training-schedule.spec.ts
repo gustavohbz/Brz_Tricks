@@ -32,3 +32,30 @@ test("as setas percorrem a semana de forma circular", async ({ page }) => {
   await page.getByRole("button", { name: "Ver próximo dia" }).click();
   await expect(page.getByRole("heading", { name: "Monte o treino de Segunda" })).toBeVisible();
 });
+
+
+test("cria grupo reutilizável e propaga edições para todas as ocorrências", async ({ page }) => {
+  await page.getByLabel("Nome do grupo").fill("Base");
+  await page.getByLabel("Ollie", { exact: true }).check();
+  await page.getByLabel("Nollie", { exact: true }).check();
+  await page.getByRole("button", { name: "Criar grupo" }).click();
+
+  await expect(page.getByText("Base", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Adicionar ao dia" }).click();
+  await expect(page.getByRole("button", { name: "Base", exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Ver próximo dia" }).click();
+  await page.getByRole("button", { name: "Adicionar ao dia" }).click();
+
+  await page.getByRole("button", { name: "Editar grupo Base" }).click();
+  await page.getByLabel("Kickflip", { exact: true }).check();
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+
+  await page.getByRole("button", { name: "Base", exact: true }).click();
+  await expect(page.getByRole("dialog").getByText("Kickflip")).toBeVisible();
+
+  await page.getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("button", { name: "Ver dia anterior" }).click();
+  await page.getByRole("button", { name: "Base", exact: true }).click();
+  await expect(page.getByRole("dialog").getByText("Kickflip")).toBeVisible();
+});
