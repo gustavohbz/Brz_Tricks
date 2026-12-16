@@ -373,12 +373,8 @@ export function Cronograma({
                       <p className="mt-2 break-words text-xs text-muted-foreground">{group.tricks.slice(0, 4).join(", ")}{group.tricks.length > 4 ? "…" : ""}</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
-                      <Button type="button" size="icon" variant="ghost" aria-label={"Editar grupo " + group.name} onClick={() => editGroup(group)}>
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button type="button" size="icon" variant="ghost" aria-label={"Excluir grupo " + group.name} onClick={() => deleteGroup(group.id)}>
-                        <Trash2 className="size-4" />
-                      </Button>
+                      <Button type="button" size="icon" variant="ghost" aria-label={"Editar grupo " + group.name} onClick={() => editGroup(group)}><Pencil className="size-4" /></Button>
+                      <Button type="button" size="icon" variant="ghost" aria-label={"Excluir grupo " + group.name} onClick={() => deleteGroup(group.id)}><Trash2 className="size-4" /></Button>
                     </div>
                   </div>
                   <Button type="button" size="sm" variant="outline" className="mt-3 w-full" onClick={() => addGroupToDay(group)} disabled={alreadyAdded || plan[day].length >= 30}>
@@ -389,9 +385,7 @@ export function Cronograma({
             })}
           </ul>
         ) : (
-          <p className="mt-4 rounded-md border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
-            Sua biblioteca ainda está vazia. Crie um grupo para reunir manobras que você costuma treinar juntas.
-          </p>
+          <p className="mt-4 rounded-md border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">Sua biblioteca ainda está vazia. Crie um grupo para reunir manobras que você costuma treinar juntas.</p>
         )}
       </section>
 
@@ -688,109 +682,6 @@ export function Cronograma({
           </div>
         </DialogContent>
       </Dialog>
-      <Dialog open={!!activeGroupId} onOpenChange={open => { if (!open) setActiveGroupId(null); }}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{plan.groups.find(group => group.id === activeGroupId)?.name ?? "Grupo de manobras"}</DialogTitle>
-            <DialogDescription>Manobras salvas neste grupo reutilizável.</DialogDescription>
-          </DialogHeader>
-          <ul className="max-h-[60vh] space-y-2 overflow-y-auto">
-            {(plan.groups.find(group => group.id === activeGroupId)?.tricks ?? []).map((trick, index) => (
-              <li key={trick} className="rounded-md border border-border px-3 py-2 text-sm">{index + 1}. {trick}</li>
-            ))}
-          </ul>
-        </DialogContent>
-      </Dialog>
-      <div className="mt-6 flex flex-col items-start gap-2 border-t border-border pt-5 sm:items-end">
-        <Button
-          type="button"
-          className="min-h-11 w-full shadow-sm sm:w-auto"
-          disabled={!pdfError && pdfExport?.source !== pdfSource}
-          onClick={() => {
-            if (pdfError) { setPdfRetry(value => value + 1); return; }
-            if (pdfExport?.source === pdfSource) {
-              void pdfExport.preview(pdfExport.blob).catch(() => toast.error("Não foi possível abrir a prévia. Tente novamente."));
-            }
-          }}
-        >
-          <Eye className="mr-2 size-4" aria-hidden="true" />
-          {pdfError ? "Tentar gerar PDF novamente" : "Ver prévia em PDF"}
-        </Button>
-        <p className="text-xs text-muted-foreground" role="status">
-          {pdfError ? "Não foi possível preparar o PDF." : pdfExport?.source !== pdfSource ? "Preparando PDF..." : "Abre sua semana em uma nova aba; lá você baixa o arquivo."}
-        </p>
-      </div>
-    </div>
-  );
-}
-        </section>
-
-        <section
-          aria-labelledby="weekly-plan-title"
-          className="min-w-0 rounded-lg border border-border bg-card p-5"
-        >
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <h3 id="weekly-plan-title" className="text-display text-xs text-primary">
-              Treino de {selectedDay.label}
-            </h3>
-            <span className="text-xs text-muted-foreground">
-              {total} {total === 1 ? "item" : "itens"} na semana
-            </span>
-          </div>
-
-          {selectedDayActivities.length === 0 ? (
-            <p className="mt-4 rounded-md border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">
-              Dia de descanso. Adicione manobras ou atividades para montar seu treino.
-            </p>
-          ) : (
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {selectedDayActivities.map((value, index) => {
-                const groupId = decodeGroupEntry(value);
-                const group = groupId ? plan.groups.find(item => item.id === groupId) : undefined;
-                const entry = displayEntry(value, plan.groups);
-                return (
-                  <li
-                    key={`${day}-${index}-${value}`}
-                    className="flex max-w-full min-w-0 flex-wrap items-center gap-2 break-words rounded-full border border-border bg-secondary px-3 py-1 text-xs"
-                  >
-                    <span className="min-w-0">
-                      {group ? (
-                        <button type="button" onClick={() => setActiveGroupId(group.id)} className="block break-words text-left font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                          {entry.name}
-                        </button>
-                      ) : <span className="block break-words">{entry.name}</span>}
-                      {entry.context && (
-                        <span className="block text-[9px] uppercase tracking-wider text-muted-foreground">
-                          {entry.context}
-                        </span>
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => remove(day, value)}
-                      aria-label={`Remover ${entry.name} de ${selectedDay.label}`}
-                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      <X className="size-3" aria-hidden="true" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-5 min-h-11 w-full focus-visible:ring-2 focus-visible:ring-primary"
-            onClick={() => setPlan(current => ({ ...emptyPlan(), groups: current.groups }))}
-            disabled={total === 0}
-          >
-            <Trash2 className="mr-2 size-4" />
-            Limpar cronograma
-          </Button>
-        </section>
-      </div>
       <Dialog open={!!activeGroupId} onOpenChange={open => { if (!open) setActiveGroupId(null); }}>
         <DialogContent>
           <DialogHeader>
