@@ -30,6 +30,12 @@ export type RecommendedVideo = {
    --------------------------------------------------------- */
 export const recommendedVideos: RecommendedVideo[] = [
   {
+    id: "cisco-china-tour",
+    title: "CISCO CHINA TOUR",
+    author: "CISCO SKATE",
+    url: "https://www.youtube.com/watch?v=Ihi8vUKFLP8",
+  },
+  {
     id: "shane-goes-2",
     title: "Shane Goes 2",
     author: "ThrasherMagazine",
@@ -41,10 +47,5 @@ export const recommendedVideos: RecommendedVideo[] = [
     author: "Braille Skateboarding",
     url: "https://www.youtube.com/watch?v=QkeOAcj8Y5k",
   },
-  {
-    id: "cisco-china-tour",
-    title: "CISCO CHINA TOUR",
-    author: "CISCO SKATE",
-    url: "https://www.youtube.com/watch?v=Ihi8vUKFLP8",
-  },
+
 ];
