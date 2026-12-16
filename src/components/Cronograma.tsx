@@ -178,6 +178,7 @@ export function Cronograma({
   const [groupTrickSelection, setGroupTrickSelection] = useState<string[]>([]);
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  const [groupEditorOpen, setGroupEditorOpen] = useState(false);
   const selectedDay = DAYS.find((currentDay) => currentDay.id === day) ?? DAYS[0];
   const selectedDayIndex = DAYS.findIndex((currentDay) => currentDay.id === day);
   const selectedDayActivities = plan[day] ?? [];
@@ -240,11 +241,11 @@ export function Cronograma({
     if (!editingGroupId && plan.groups.length >= MAX_TRAINING_GROUPS) { toast.error("Você pode criar até " + MAX_TRAINING_GROUPS + " grupos."); return; }
     const nextGroup: TrainingGroup = { id: editingGroupId ?? crypto.randomUUID(), name: cleanName, tricks: groupTrickSelection };
     setPlan(current => ({ ...current, groups: editingGroupId ? current.groups.map(group => group.id === editingGroupId ? nextGroup : group) : [...current.groups, nextGroup] }));
-    setGroupName(""); setGroupTrickSelection([]); setEditingGroupId(null);
+    setGroupName(""); setGroupTrickSelection([]); setEditingGroupId(null); setGroupEditorOpen(false);
     toast.success(editingGroupId ? "Grupo atualizado!" : "Grupo criado!");
   };
 
-  const editGroup = (group: TrainingGroup) => { setEditingGroupId(group.id); setGroupName(group.name); setGroupTrickSelection(group.tricks); };
+  const editGroup = (group: TrainingGroup) => { setEditingGroupId(group.id); setGroupName(group.name); setGroupTrickSelection(group.tricks); setGroupEditorOpen(true); };
 
   const deleteGroup = (groupId: string) => {
     const groupToDelete = plan.groups.find(group => group.id === groupId);
@@ -345,6 +346,48 @@ export function Cronograma({
           <ChevronRight className="size-5" aria-hidden="true" />
         </button>
       </div>
+
+      <section aria-labelledby="training-groups-title" className="mt-8 rounded-lg border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <FolderPlus className="size-5 text-primary" aria-hidden="true" />
+            <div>
+              <h3 id="training-groups-title" className="text-display text-xl">Biblioteca de grupos</h3>
+              <p className="mt-1 text-xs text-muted-foreground">Organize combinações de manobras e reutilize-as em diferentes dias.</p>
+            </div>
+          </div>
+          <Button type="button" onClick={() => { setEditingGroupId(null); setGroupName(""); setGroupTrickSelection([]); setGroupEditorOpen(true); }}>
+            <Plus className="mr-2 size-4" />Criar grupo
+          </Button>
+        </div>
+        {plan.groups.length > 0 ? (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {plan.groups.map(group => {
+              const alreadyAdded = plan[day].includes(encodeGroupEntry(group.id));
+              return (
+                <li key={group.id} className="min-w-0 rounded-md border border-border p-4">
+                  <div className="flex min-w-0 items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold">{group.name}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{group.tricks.length} manobras</p>
+                      <p className="mt-2 break-words text-xs text-muted-foreground">{group.tricks.slice(0, 4).join(", ")}{group.tricks.length > 4 ? "…" : ""}</p>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      <Button type="button" size="icon" variant="ghost" aria-label={"Editar grupo " + group.name} onClick={() => editGroup(group)}><Pencil className="size-4" /></Button>
+                      <Button type="button" size="icon" variant="ghost" aria-label={"Excluir grupo " + group.name} onClick={() => deleteGroup(group.id)}><Trash2 className="size-4" /></Button>
+                    </div>
+                  </div>
+                  <Button type="button" size="sm" variant="outline" className="mt-3 w-full" onClick={() => addGroupToDay(group)} disabled={alreadyAdded || plan[day].length >= 30}>
+                    <Plus className="mr-1 size-3" />{alreadyAdded ? "Já adicionado neste dia" : "Adicionar à " + selectedDay.label}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-4 rounded-md border border-dashed border-border px-3 py-8 text-center text-sm text-muted-foreground">Sua biblioteca ainda está vazia. Crie um grupo para reunir manobras que você costuma treinar juntas.</p>
+        )}
+      </section>
 
       <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[1fr_1.2fr]">
         <section
@@ -546,46 +589,6 @@ export function Cronograma({
           )}
           {plan[day].length >= 30 && <p role="status" className="mt-3 text-sm text-muted-foreground">Limite de 30 atividades neste dia. Remova uma para adicionar outra.</p>}
 
-          <section aria-labelledby="training-groups-title" className="mt-6 border-t border-border pt-5">
-            <div className="flex items-center gap-2">
-              <FolderPlus className="size-4 text-primary" aria-hidden="true" />
-              <h4 id="training-groups-title" className="text-display text-sm text-primary">4. Grupos</h4>
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">Crie combinações de manobras para reutilizar em vários dias. Editar um grupo atualiza todas as ocorrências no cronograma.</p>
-            <div className="mt-3 space-y-3 rounded-md border border-border p-3">
-              <label htmlFor="nome-grupo" className="block text-sm font-medium">{editingGroupId ? "Editar grupo" : "Nome do grupo"}</label>
-              <input id="nome-grupo" value={groupName} maxLength={40} onChange={event => setGroupName(sanitizeGroupName(event.target.value))} placeholder="Ex.: Base, Flip, Sessão de rua" className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm" />
-              <p className="text-xs text-muted-foreground">Selecione as manobras que farão parte do grupo.</p>
-              <div className="max-h-48 space-y-1 overflow-y-auto pr-1">
-                {sections.flatMap(section => section.tricks).map(trick => (
-                  <label key={trick.name} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-secondary">
-                    <input type="checkbox" checked={groupTrickSelection.includes(trick.name)} disabled={!groupTrickSelection.includes(trick.name) && groupTrickSelection.length >= MAX_GROUP_TRICKS} onChange={event => setGroupTrickSelection(current => event.target.checked ? [...current, trick.name] : current.filter(name => name !== trick.name))} className="size-4 accent-primary" />
-                    <span className="text-sm">{trick.name}</span>
-                  </label>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" onClick={saveGroup} disabled={!groupName.trim() || groupTrickSelection.length === 0}>{editingGroupId ? "Salvar alterações" : "Criar grupo"}</Button>
-                {editingGroupId && <Button type="button" variant="outline" onClick={() => { setEditingGroupId(null); setGroupName(""); setGroupTrickSelection([]); }}>Cancelar edição</Button>}
-              </div>
-            </div>
-            {plan.groups.length > 0 ? (
-              <ul className="mt-3 space-y-2">
-                {plan.groups.map(group => (
-                  <li key={group.id} className="rounded-md border border-border p-3">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0"><p className="break-words text-sm font-medium">{group.name}</p><p className="text-xs text-muted-foreground">{group.tricks.length} manobras · {group.tricks.slice(0, 3).join(", ")}{group.tricks.length > 3 ? "…" : ""}</p></div>
-                      <div className="flex flex-wrap gap-1">
-                        <Button type="button" size="sm" variant="outline" onClick={() => addGroupToDay(group)} disabled={plan[day].length >= 30}><Plus className="mr-1 size-3" />Adicionar ao dia</Button>
-                        <Button type="button" size="icon" variant="ghost" aria-label={"Editar grupo " + group.name} onClick={() => editGroup(group)}><Pencil className="size-4" /></Button>
-                        <Button type="button" size="icon" variant="ghost" aria-label={"Excluir grupo " + group.name} onClick={() => deleteGroup(group.id)}><Trash2 className="size-4" /></Button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="mt-3 rounded-md border border-dashed border-border px-3 py-5 text-center text-xs text-muted-foreground">Você ainda não criou nenhum grupo.</p>}
-          </section>
         </section>
 
         <section
@@ -654,6 +657,31 @@ export function Cronograma({
           </Button>
         </section>
       </div>
+      <Dialog open={groupEditorOpen} onOpenChange={setGroupEditorOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{editingGroupId ? "Editar grupo" : "Criar grupo"}</DialogTitle>
+            <DialogDescription>Escolha um nome e selecione as manobras que farão parte desta combinação.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <label htmlFor="nome-grupo" className="block text-sm font-medium">Nome do grupo</label>
+            <input id="nome-grupo" value={groupName} maxLength={40} onChange={event => setGroupName(sanitizeGroupName(event.target.value))} placeholder="Ex.: Base, Flip, Sessão de rua" className="min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm" />
+            <p className="text-xs text-muted-foreground">Selecione de 1 a {MAX_GROUP_TRICKS} manobras.</p>
+            <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
+              {sections.flatMap(section => section.tricks).map(trick => (
+                <label key={trick.name} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-secondary">
+                  <input type="checkbox" checked={groupTrickSelection.includes(trick.name)} disabled={!groupTrickSelection.includes(trick.name) && groupTrickSelection.length >= MAX_GROUP_TRICKS} onChange={event => setGroupTrickSelection(current => event.target.checked ? [...current, trick.name] : current.filter(name => name !== trick.name))} className="size-4 accent-primary" />
+                  <span className="text-sm">{trick.name}</span>
+                </label>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" onClick={saveGroup} disabled={!groupName.trim() || groupTrickSelection.length === 0}>{editingGroupId ? "Salvar alterações" : "Criar grupo"}</Button>
+              <Button type="button" variant="outline" onClick={() => setGroupEditorOpen(false)}>Cancelar</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog open={!!activeGroupId} onOpenChange={open => { if (!open) setActiveGroupId(null); }}>
         <DialogContent>
           <DialogHeader>
