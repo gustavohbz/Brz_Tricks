@@ -39,6 +39,18 @@ test("cria grupo reutilizável e propaga edições para todas as ocorrências", 
   await page.getByLabel("Nome do grupo").fill("Base");
   await page.getByLabel("Ollie", { exact: true }).check();
   await page.getByLabel("Nollie", { exact: true }).check();
+  await page.getByLabel("Nome da manobra personalizada").fill("Impossible");
+  await page.getByRole("button", { name: "Adicionar", exact: true }).click();
+  await expect(page.getByText("Impossible", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Nome da manobra personalizada").fill("impossible");
+  await page.getByRole("button", { name: "Adicionar", exact: true }).click();
+  await expect(page.getByText("Essa manobra já está selecionada.")).toBeVisible();
+
+  const customTrickInput = page.getByLabel("Nome da manobra personalizada");
+  await customTrickInput.fill("<img src=x onerror=alert(1)>");
+  await expect(customTrickInput).not.toHaveValue(/<|>/);
+  await customTrickInput.clear();
   await page.getByRole("button", { name: "Criar grupo" }).click();
 
   await expect(page.getByText("Base", { exact: true })).toBeVisible();
@@ -60,6 +72,7 @@ test("cria grupo reutilizável e propaga edições para todas as ocorrências", 
 
   await page.getByRole("button", { name: "Base", exact: true }).click();
   await expect(page.getByRole("dialog").getByText("Kickflip")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Impossible")).toBeVisible();
 
   await page.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Ver dia anterior" }).click();
