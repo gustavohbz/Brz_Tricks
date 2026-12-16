@@ -27,21 +27,15 @@ export const activityEntrySchema = z.string().max(500).transform((value, ctx) =>
 export const GROUP_ENTRY_PREFIX = "brz-group-v1:";
 export const MAX_TRAINING_GROUPS = 20;
 export const MAX_GROUP_TRICKS = 30;
-const availableTricks = new Set(sections.flatMap(section => section.tricks.map(trick => trick.name)));
 export const trainingGroupSchema = z.object({
   id: z.string().uuid(),
   name: z.string().trim().min(1).max(40)
     .regex(/^[^\p{Cc}<>]+$/u, "O nome não pode conter caracteres de controle ou marcação HTML."),
-  tricks: z.array(z.string().min(1).max(100)).min(1).max(MAX_GROUP_TRICKS),
+  tricks: z.array(textInputSchema(1)).min(1).max(MAX_GROUP_TRICKS),
 }).strict().superRefine((group, ctx) => {
   if (new Set(group.tricks).size !== group.tricks.length) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "O grupo não pode conter manobras duplicadas.", path: ["tricks"] });
   }
-  group.tricks.forEach((trick, index) => {
-    if (!availableTricks.has(trick)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Manobra não encontrada no catálogo.", path: ["tricks", index] });
-    }
-  });
 });
 export const trainingGroupsSchema = z.array(trainingGroupSchema).max(MAX_TRAINING_GROUPS)
   .superRefine((groups, ctx) => {
